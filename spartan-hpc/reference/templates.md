@@ -45,7 +45,7 @@ sbatch --dependency=afterok:$second --kill-on-invalid-dep=yes summarise.slurm
 
 An array as a dependency means every task of it.
 Without `--kill-on-invalid-dep=yes`, a job whose parent failed stays queued forever with reason `DependencyNeverSatisfied`.
-A chain is several `sbatch` calls: put them in a launcher script in the repo, show the user the whole launcher, and run it as one confirmed command.
+A chain is several `sbatch` calls: put them in a launcher script in the repo and show the user the whole launcher before its first run. Once it is checked in, later runs follow the launcher exception in house rule 2.
 
 ## Small jobs without a script file
 

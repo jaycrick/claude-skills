@@ -19,10 +19,10 @@ It reads; edits and submissions come afterwards, each confirmed by the user.
 Rules:
 
 - [ ] Nothing runs compute on the login node (launchers only submit, sync environments and move files).
-- [ ] No outbound SSH from Spartan: no `git@`/`ssh://` remotes used there, no `ssh` or `scp` to other hosts inside jobs.
+- [ ] No `ssh` or `scp` from Spartan to other hosts, in jobs or launchers. Git remotes are exempt: HTTPS preferred, SSH accepted where needed.
 - [ ] No job opens a port without checking it is free and protecting it.
 - [ ] Each request fits its partition's wall time, per-user quota and node size.
-- [ ] No private keys, tokens or passwords in scripts or checked-in config.
+- [ ] No private keys, tokens or passwords in scripts or checked-in config; private keys on Spartan have a passphrase.
 
 Allocation:
 

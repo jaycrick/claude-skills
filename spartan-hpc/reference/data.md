@@ -45,7 +45,7 @@ rsync -avzPn --delete src/ hpc:/path/dst/                              # -n prev
 - `--update` keeps files that are newer at the destination.
 - `--delete` makes the destination mirror the source: always preview with `-n` and show the user the list.
 - Exclude what should not travel (`.venv`, caches, `.git` when syncing a working tree).
-- Code is best moved with git over HTTPS on Spartan, or rsync from the Mac; a `git@` or `ssh://` remote on Spartan is an outbound SSH connection.
+- Code moves with git on Spartan (HTTPS remote preferred, SSH remote where HTTPS does not work, see house rule 6) or with rsync from the Mac. Results can be committed and pushed from the Spartan checkout.
 - Data that lives on another server: log in there and push to Spartan from that side.
 
 ## Shared datasets
