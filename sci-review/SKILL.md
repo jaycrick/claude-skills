@@ -9,12 +9,14 @@ disable-model-invocation: true
 An exhaustive review of a research codebase against the practice that fits its **profile**, followed by a cleanup that is shown to leave its results intact.
 The shared dimensions follow Wilson et al. (2014), "Best Practices for Scientific Computing", PLoS Biol 12(1): e1001745, doi:10.1371/journal.pbio.1001745 (W14).
 How far to take each practice follows Wilson et al. (2017), "Good enough practices in scientific computing", PLoS Comput Biol 13(6): e1005510, doi:10.1371/journal.pcbi.1005510 (W17): practice a researcher keeps using beats practice that overwhelms.
+Each dimension therefore carries a **restraint**, the point past which a fix costs more than it returns.
 Dimension 7 also cites Sandve et al. (2013), "Ten Simple Rules for Reproducible Computational Research", PLoS Comput Biol 9(10): e1003285, doi:10.1371/journal.pcbi.1003285 (S13).
 Each profile file names its own references.
-Each dimension therefore carries a **restraint**, the point past which a fix costs more than it returns.
 
 Read [`../plan-build/SKILL.md`](../plan-build/SKILL.md) before starting.
-Its Lens, Basis and Findings sections govern this review, and its workflow carries out the cleanup.
+Its Lens, Basis and Findings sections govern this review.
+An audit that stops at the report uses only those three sections.
+Its workflow carries out the cleanup.
 
 ## Profile
 
@@ -32,16 +34,22 @@ Add-ons:
 | `release` | a version is about to be tagged or published | [`reference/release.md`](reference/release.md) |
 
 The profile is the invocation's argument, as in `/sci-review library` or `/sci-review paper +handoff`.
-Without one, infer it from the repo and state the choice with its evidence before auditing:
+Without one, infer it from the repo and state the choice with its evidence before auditing.
+Take the first profile that fits:
 
-- an importable package with release tags and a docs site: `library`;
-- a dataset folder with a data licence: `data`;
-- paper folders or rendered analysis documents: `paper`;
-- more than one author in `git shortlog`, or a CONTRIBUTING file: add `+handoff`.
+- `data`: the README offers a dataset first;
+- `library`: an importable package with release tags, which another repo depends on or installs;
+- `paper`: any other analysis code, with or without a published paper. A re-analysis of someone else's paper, and a mirror of another group's archive, take `paper`; a mirror also takes the provenance check in `paper.md`.
 
-A mirror of another group's archive takes `paper` plus the provenance check in `paper.md`.
-A repo that fits two profiles is a finding under dimension 9.
+Add `+handoff` when commits come from more than one person, or the README names collaborators.
+Count several names or machines for one person as one person; a CONTRIBUTING file alone does not add `+handoff`.
+List the authors with `git shortlog -sn HEAD`; without `HEAD` it prints nothing outside a terminal.
+When a second profile also half-fits, say so and judge that part under dimension 9.
+When no profile fits, say so, take the nearest, and mark each check that cannot apply "not applicable" with the reason.
+
 Read the profile file before the audit: its checks extend the dimensions and its restraints override theirs.
+An add-on's checks stand over the primary profile's restraints.
+A failed profile check is a finding with a severity from plan-build's table, reported with the dimension findings.
 
 ## Dimensions
 
@@ -63,11 +71,13 @@ Read the profile file before the audit: its checks extend the dimensions and its
    Restraint: a finding quotes the passage and gives the replacement wording.
 9. **Boundaries**. Every part of the repo serves the purpose its README states. A part with a different audience or release cycle (a validation study inside a library, a dataset inside an analysis, a library inside a paper repo) is a finding that proposes its own repo.
    Restraint: propose a split only when the part already stands alone: it has its own entry points and nothing else in the repo imports it.
+   A study that mostly exercises another repo's code belongs in that repo.
+   A study whose claims the tests already assert is a candidate for removal, not for a move.
 
 ## Workflow
 
-1. **Survey.** Select the profile and read its file. Identify the languages, entry points, test suite, dependency manager, rendered documents and branches, then read the source. For a repo with R code, read [`reference/r.md`](reference/r.md) before going further. Done when the profile is stated with its evidence, the profile file is read, and every tracked source file the project's authors wrote is read, or listed as unread with the reason.
-2. **Baseline.** Run the test suite, the checks in [`reference/tooling.md`](reference/tooling.md) in report-only mode, and the scripts that produce results (at the smallest configuration the repo offers when a full run is costly, saying so). Save the outputs outside the repo. Done when test status, check counts and result outputs are recorded with the commands that produced them.
+1. **Survey.** Select the profile and read its file. Identify the languages, entry points, test suite, dependency manager, rendered documents and branches. Name the critical components (dimension 4). Then read the entry points, then each critical component in full, then the rest of the source, largest file first. For a repo with R code, read [`reference/r.md`](reference/r.md) before going further. Done when the profile is stated with its evidence, the profile file is read, the critical components are named and read in full, and every other tracked source file the project's authors wrote is read or listed as unread with the reason. Each dimension's verdict states what it rests on: reading, a linter or a grep. In a mirror, the frozen source is outside dimensions 1, 2, 3, 5 and 6.
+2. **Baseline.** Run the test suite, the checks in [`reference/tooling.md`](reference/tooling.md) in report-only mode, and the scripts that produce results (at the smallest configuration the repo offers when a full run is costly, saying so). Save the outputs under `~/.claude/plans/<repo>-baseline/`, each file opening with the command, the working directory and, for tests, the collected count. Leave the repo as you found it: disable caches (`--no-cache`, `-p no:cacheprovider`), run a script that rewrites tracked files against a temporary copy, and compare `git status` before and after. Stop a suite that is still running after the time the user allows, or after ten minutes when the user gives none, and record it as "did not finish" with how far it got; its duration is a dimension 4 finding. Record an environment that is out of step with its lockfile, and sync it only with the user's yes. Done when test status, check counts and result outputs are recorded with the commands that produced them.
 3. **Audit** every dimension and every check in the profile file. Done when each dimension and each profile check has findings or a "clean" verdict with its basis, and each critical component is named with the test that covers it or a finding that none does.
 4. **Clean up** through plan-build's workflow, entering at its Grill step with the audit's findings as the critique. Order the plan's steps:
    1. Tests for critical components, written test-first, so the later steps have a net under them.

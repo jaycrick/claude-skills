@@ -40,7 +40,7 @@ Its tooling table covers Python, R, Julia, shell and Wolfram Language, with a fu
 `sci-review` draws on five papers:
 
 - Wilson et al. (2014), "Best Practices for Scientific Computing" (doi:10.1371/journal.pbio.1001745), for the shared code dimensions.
-- Wilson et al. (2017), "Good enough practices in scientific computing" (doi:10.1371/journal.pcbi.1005510), for how far to take each practice.
+- Wilson et al. (2017), "Good enough practices in scientific computing" (doi:10.1371/journal.pcbi.1005510), for how far to take each practice, and for the `paper` and `data` profiles.
 - Sandve et al. (2013), "Ten Simple Rules for Reproducible Computational Research" (doi:10.1371/journal.pcbi.1003285), for the `paper` profile.
 - Hunter-Zinck et al. (2021), "Ten simple rules on writing clean and reliable open-source scientific software" (doi:10.1371/journal.pcbi.1009481), for the `library` profile.
 - Barker et al. (2022), "Introducing the FAIR Principles for research software" (doi:10.1038/s41597-022-01710-x), for the release checklist and the `data` profile.

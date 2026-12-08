@@ -12,6 +12,7 @@ Each check is a pass or a finding. A finding names the file, or the missing file
 ### Source and derivation
 
 1. The source material is preserved unedited, with a checksum for each file (W17 1a).
+   When the source cannot be redistributed, the repo names it, says how to obtain it and identifies the exact copy used (edition, scan or DOI).
 2. Every derived file is regenerated from the source by a script, and the README gives the command (W17 1e).
 3. Each value traces to its place in the source: page, table or figure.
 4. A manual transcription or digitising step is described, with its estimated error and how it was checked.
@@ -20,7 +21,7 @@ Each check is a pass or a finding. A finding names the file, or the missing file
 
 5. Tables are tidy: one observation per row, one variable per column (W17 1d).
 6. Tables use open text formats such as CSV (W17 1c).
-7. Every table has a unique key per record, and tables that join share that key (W17 1f).
+7. Every table has a unique key per record, and tables that join share that key (W17 1f). A key with empty values is a finding.
 8. A column dictionary gives each column's name, type, units, allowed values and missing-value code.
 
 ### Tests

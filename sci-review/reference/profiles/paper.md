@@ -26,7 +26,7 @@ Each check is a pass or a finding. A finding names the file, or the missing file
 
 ### Release
 
-11. Each submitted or published version of the paper has a tag, and the tagged state is archived with a DOI (S13 10; W17 2j).
+11. Each submitted or published version of the paper has a tag, and the tagged state is archived with a DOI (S13 10; W17 2j). A tag marks a deliverable; a tag for anything else is a finding.
 12. The README gives the title, the purpose, up-to-date contact information and an example command (W17 3a).
 13. LICENSE and CITATION files are present (W17 3d, 3e).
 14. Once the repo has a tag, a changelog records what changed between tags (W17 5f).
@@ -37,7 +37,7 @@ Each check is a pass or a finding. A finding names the file, or the missing file
 
 ### Provenance of a mirror
 
-A repo that mirrors another group's archive adds three checks:
+A repo that mirrors another group's archive adds three checks, and checks 2, 9 and 10 apply to what the mirror adds, not to the frozen source:
 
 16. The README states the source archive and its DOI.
 17. The README states what is unmodified and what is added.
@@ -46,7 +46,8 @@ A repo that mirrors another group's archive adds three checks:
 ## Restraints
 
 - Set no coverage target.
-- Treat CI as optional.
+- Treat CI as optional, unless the handoff add-on applies; its check 8 then stands.
+- A re-analysis of someone else's paper applies check 11 to its own releases.
 - Ask for docstrings only on functions the scripts call.
 - Ask for no public-interface or deprecation policy; the code serves one paper.
 - A check the repo cannot meet because the data is confidential is "not applicable", with the reason and what the README says in its place.

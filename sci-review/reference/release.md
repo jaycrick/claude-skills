@@ -23,7 +23,7 @@ Each item is pass, fail with the fix, or not applicable with the reason.
 ### Interoperability
 
 6. Inputs and outputs use the formats that the field's community uses (B22 I1).
-7. Dependencies are referenced with their versions (B22 I2, R2).
+7. Dependencies are referenced with their versions (B22 R2).
 
 ### Reuse
 

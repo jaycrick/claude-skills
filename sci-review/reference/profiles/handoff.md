@@ -10,9 +10,12 @@ Each check is a pass or a finding. A finding names the file, or the missing file
 
 ### Onboarding
 
-1. A newcomer reaches one reproduced result by following the README alone. Verify by running the README's commands in a fresh checkout; a command that fails, or a step the README omits, is a finding (W17 3a).
+1. A newcomer reaches one reproduced result by following the README alone.
+   Verify by running the README's commands in a fresh checkout outside the repo.
+   When the audit may not execute them, trace them by reading and mark the result assumed.
+   A command that fails, or a step the README omits, is a finding (W17 3a).
 2. CONTRIBUTING states how to set up the environment, how to run the tests, and the conventions the project follows (W17 3a).
-3. Each paper folder names its owner and its status (draft, submitted, published).
+3. Where the repo holds several papers or analyses, each names its owner and its status (draft, submitted, published).
 
 ### Knowledge held by one person
 

@@ -7,7 +7,8 @@ description: The writing standard for research-software documentation. Use when 
 
 This skill governs the prose of a research repo: READMEs, docs pages, docstrings, Quarto and R Markdown narrative, changelogs and code comments.
 Journal manuscripts follow the journal and are out of scope.
-Apply the rules to text you write; leave other text as it is unless asked to review it.
+Apply the rules to text you write.
+Leave other text as it is unless asked to review it.
 
 The rules come from three sources:
 
@@ -16,6 +17,7 @@ The rules come from three sources:
 - mathematical-writing convention, stated here as this skill's own rules. Higham, "Handbook of Writing for the Mathematical Sciences" (SIAM), is further reading.
 
 Precedence: the repo's own stated conventions, then this skill, then the Google guide.
+The owner's standing rules count as the repo's conventions.
 
 ## Reader
 
@@ -28,10 +30,14 @@ Name the reader before writing.
 
 Define a term when that reader would not know it.
 
+An instruction file for an agent (a skill, `CLAUDE.md`) follows the `writing-for-agents` skill where it is installed.
+Of this skill, Terms and Sentences apply to it.
+
 ## Terms and notation
 
 Use one name per concept and one concept per name, across prose, code and figures.
-Choose the term the field uses and keep it.
+Choose the term the field uses.
+Keep it.
 A reader who meets a second name assumes a second concept.
 
 > Poor: "the cohort", "the sample" and "the study group" for one set of patients.
@@ -52,7 +58,7 @@ Use the passive when the actor is unknown or beside the point.
 > Poor: "The threshold was changed by us to 0.05."
 > Repair: "We changed the threshold to 0.05."
 
-Give each instruction its own sentence, with its condition first.
+In a procedure, give each step its own sentence and put its condition first.
 
 > Poor: "Run `make data` and then, if the cache is stale, delete `cache/`."
 > Repair: "If the cache is stale, delete `cache/`. Run `make data`."
@@ -74,7 +80,9 @@ Write in the present tense.
 
 Give each paragraph one topic and state it in the first sentence.
 Keep instructions apart from explanation.
-Number the steps, use the imperative and address the reader as "you".
+Number the steps.
+Use the imperative.
+Address the reader as "you".
 
 Say why a component exists and what it assumes.
 The code says what it does.
@@ -89,7 +97,8 @@ Leave change words such as "previously" and "replaces" out of docs.
 
 Make it plain whether a statement is an assumption, a method, a result or an interpretation: a reader who cannot tell does not know what to check and what to question.
 
-Give a measured or estimated quantity with its unit and its uncertainty, and say what the uncertainty is, such as a standard error or a 95% interval.
+Give a measured or estimated quantity with its unit and its uncertainty.
+Say what the uncertainty is, such as a standard error or a 95% interval.
 Use no more digits than the uncertainty supports.
 Give a count or an exact value exactly.
 State a dimensionless quantity as such where a reader could expect a unit.
@@ -98,6 +107,7 @@ State a dimensionless quantity as such where a reader could expect a unit.
 > Repair: "The half-life is 4.4 h (95% CI 4.0 to 4.8)."
 
 Cite the equation, table or section that a formula or value comes from.
+Give a fact taken from an outside source its source and the date it was read.
 State what was not checked.
 
 ## Mathematics
@@ -105,9 +115,12 @@ State what was not checked.
 When the text contains equations, read [`reference/mathematics.md`](reference/mathematics.md).
 In short:
 
-- Define each symbol at or before first use, and give each symbol one meaning.
-- Follow the notation of the cited source and match the code.
-- Start a sentence with a word, never a symbol, and punctuate displayed equations as part of their sentence.
+- Define each symbol at or before first use.
+- Give each symbol one meaning.
+- Follow the notation of the cited source.
+- Match the names in the code.
+- Start a sentence with a word, never a symbol.
+- Punctuate displayed equations as part of their sentence.
 - Make it plain whether a statement is a definition, an assumption, an exact result, an approximation or a heuristic.
 - Never trade precision for brevity.
 
@@ -119,10 +132,12 @@ Keep the semantic line breaks where the repo uses them; the `sembr` skill covers
 ## Editing and reviewing existing text
 
 When asked to edit or rewrite text, apply the rules to it.
-When asked to review text, or when called from `/sci-review`, report findings and leave the text as it is.
-Each finding quotes the passage with its `file:line`, names the rule and gives the replacement.
+When asked to review text, or when called from `/sci-review`, report findings.
+Leave the text as it is.
+Each finding quotes the passage with its `file:line`, names the rule and gives the replacement, or names what is missing.
 
-In both cases, leave an equation, a definition or a theorem statement unchanged and flag the proposed change to the author.
+In both cases, leave an equation, a definition or a theorem statement unchanged.
+Flag the proposed change to the author.
 Clearer wording that alters the mathematics is a wrong result.
 
 A review is done when every document in scope has findings or a "clean" verdict.
