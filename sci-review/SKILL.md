@@ -32,7 +32,7 @@ Its Lens, Basis and Findings sections govern this review, and its workflow carri
 
 ## Workflow
 
-1. **Survey.** Identify the languages, entry points, test suite, dependency manager, rendered documents and branches, then read the source. Done when every tracked source file the project's authors wrote is read, or listed as unread with the reason.
+1. **Survey.** Identify the languages, entry points, test suite, dependency manager, rendered documents and branches, then read the source. For a repo with R code, read [`reference/r.md`](reference/r.md) before going further. Done when every tracked source file the project's authors wrote is read, or listed as unread with the reason.
 2. **Baseline.** Run the test suite, the checks in [`reference/tooling.md`](reference/tooling.md) in report-only mode, and the scripts that produce results (at the smallest configuration the repo offers when a full run is costly, saying so). Save the outputs outside the repo. Done when test status, check counts and result outputs are recorded with the commands that produced them.
 3. **Audit** every dimension. Done when each dimension has findings or a "clean" verdict with its basis, and each critical component is named with the test that covers it or a finding that none does.
 4. **Clean up** through plan-build's workflow, entering at its Grill step with the audit's findings as the critique. Order the plan's steps:

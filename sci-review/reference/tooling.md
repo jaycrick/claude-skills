@@ -6,8 +6,8 @@ During the baseline, run every check in report-only mode (no `--fix`, no in-plac
 | | Format and lint | Smell detectors | Tests | Upgrade dependencies | Profile |
 |---|---|---|---|---|---|
 | **Python** | `ruff format --check`, `ruff check` | Ruff rules `C901` (McCabe complexity), `PLR0913` (argument count), `PLR0915` (statements per function), `ERA001` (commented-out code), selected explicitly; `vulture` (unused code) | `pytest` | `uv lock --upgrade` then `uv sync` | `cProfile`, `py-spy` |
-| **R** | `air format . --check`, `lintr::lint_dir()` | `lintr::cyclocomp_linter()` (enable it; outside lintr's defaults), `unreachable_code_linter()`, and the default `object_usage_linter()` and `commented_code_linter()`. lintr has no function-length or argument-count linter, so judge those by reading. | `testthat` (`devtools::test()`); `devtools::check()` for a package | `renv::update()` then `renv::snapshot()` | `profvis` |
-| **Julia** | `JuliaFormatter` | `Aqua.test_all(Pkg)` (ambiguities, stale dependencies, missing compat, type piracy), `JET.report_package` | `Pkg.test()` | `Pkg.update()`, with `Manifest.toml` committed | `Profile` (`@profile`) |
+| **R** (read [`r.md`](r.md) first) | `air format . --check`, `lintr` | `lintr::cyclocomp_linter()`, `unreachable_code_linter()`, `commented_code_linter()`; a codetools globals check | `testthat` | rig: `rig proj lock --upgrade` then `rig proj sync` | `profvis` |
+| **Julia** | `jlfmt --check -v <dir>` (the JuliaFormatter app) | `Aqua.test_all(Pkg)` (ambiguities, stale dependencies, missing compat, type piracy), `JET.report_package` | `Pkg.test()` | `Pkg.update()`, with `Manifest.toml` committed | `Profile` (`@profile`) |
 | **Shell, Slurm** | `shfmt -d`, `shellcheck` | `shellcheck` | `bats <file or dir>` | n/a | n/a |
 | **Wolfram Language** | `CodeFormat[File[...]]` from ``CodeFormatter` `` (returns the formatted string) | `CodeInspect[File[...]]` from ``CodeInspector` `` | `VerificationTest` with `TestReport["file"]` | n/a | `AbsoluteTiming`, `RepeatedTiming` |
 

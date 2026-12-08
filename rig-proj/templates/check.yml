@@ -1,0 +1,80 @@
+name: check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      # Lets rig fetch GitHub-hosted dependencies without hitting rate limits.
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+
+      # The runner context is not available in job-level env, so set it here.
+      - name: Set rig cache directory
+        shell: bash
+        run: echo "RIG_CACHE_DIR=$RUNNER_TEMP/rig-cache" >> "$GITHUB_ENV"
+
+      # User mode: no admin rights, the same way collaborators install.
+      - name: Install rig (Linux)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          curl -LsSf https://r-lib.github.io/rig/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Install rig (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          irm https://r-lib.github.io/rig/install.ps1 | iex
+          "$env:USERPROFILE\.local\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Check rig version
+        run: rig --version
+
+      - name: Switch rig to user mode
+        run: rig system user-mode
+
+      # Downloaded packages and binaries, keyed on the lock file.
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/rig-cache
+          key: rig-${{ runner.os }}-${{ hashFiles('rproj.lock') }}
+
+      # R and packages come from rproj.lock; fail if the lock is stale.
+      - name: Check lock file is current
+        run: rig proj lock --check
+
+      - name: Install R and packages
+        run: rig proj sync --locked
+
+      # Pin air so a new release cannot change formatting and fail CI; keep it
+      # in step with the version developers run locally (`air --version`).
+      - uses: posit-dev/setup-air@v1
+        if: runner.os == 'Linux'
+        with:
+          version: "<air version>"
+
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        run: air format --check .
+
+      # Replace the script paths below with the project's own.
+      - name: Lint
+        shell: bash
+        run: rig run tools/lint.R
+
+      - name: Tests
+        shell: bash
+        run: rig run tests/testthat.R
