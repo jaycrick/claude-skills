@@ -61,3 +61,14 @@ It needs [rig](https://rig.r-lib.org) and describes rig 0.11.1, where `rig proj`
 
 Claude then runs single commands over that alias and asks before submitting or cancelling jobs or deleting anything.
 Ask it for a job on Spartan, or to audit the Slurm scripts of the repo you are in.
+
+### Citing Spartan
+
+If you use Spartan to obtain results for a publication, Research Computing Services asks that you acknowledge it, which helps them show research impact and secure funding for expansion and user support.
+Include this sentence in the acknowledgements section of your paper:
+
+> This research was supported by The University of Melbourne's Research Computing Services and the Petascale Campus.
+
+## Licence
+
+The skills are released under the [MIT License](LICENSE).
