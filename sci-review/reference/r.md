@@ -1,6 +1,6 @@
 # Reviewing an R codebase
 
-What the seven dimensions look like in R, and the layout a reviewed R analysis repository ends up with.
+What the nine dimensions look like in R, and the layout a reviewed R analysis repository ends up with.
 
 ## Environment
 

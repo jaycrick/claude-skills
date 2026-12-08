@@ -7,7 +7,8 @@ Personal skills for Claude Code.
 | [paper-renamer](paper-renamer/SKILL.md) | Renames papers and textbooks to `Authors - Year - Title [Edition].pdf` |
 | [plan-build](plan-build/SKILL.md) | Opus writes a stepwise plan (or critiques a draft one), Sonnet subagents build it one step at a time, and Opus reviews each step against the plan |
 | [rig-proj](rig-proj/SKILL.md) | Manages R projects with rig (`rproj.toml`, `rproj.lock`, `.rvenv`): packages, upgrades, running scripts, tests and Quarto, CI, and converting from renv |
-| [sci-review](sci-review/SKILL.md) | Reviews a research codebase against scientific computing practice (reuse, modularity, smells, tests, self-documentation, reproducibility) in any language, then cleans it up through `plan-build` while checking results stay intact |
+| [sci-prose](sci-prose/SKILL.md) | The writing standard for READMEs, docs, docstrings, Quarto narrative, changelogs and comments in research repos |
+| [sci-review](sci-review/SKILL.md) | Reviews a research codebase against the practice for its profile (paper, library or data) across nine dimensions, then cleans it up through `plan-build` while checking results stay intact |
 | [spartan-hpc](spartan-hpc/SKILL.md) | Writes, submits, monitors and audits Slurm jobs on Spartan (University of Melbourne HPC) within its usage policies |
 
 ## Install
@@ -18,6 +19,7 @@ Link a skill into your personal skills folder (run from the repo root):
     ln -s "$PWD/paper-renamer" ~/.claude/skills/paper-renamer
     ln -s "$PWD/plan-build" ~/.claude/skills/plan-build
     ln -s "$PWD/rig-proj" ~/.claude/skills/rig-proj
+    ln -s "$PWD/sci-prose" ~/.claude/skills/sci-prose
     ln -s "$PWD/sci-review" ~/.claude/skills/sci-review
     ln -s "$PWD/spartan-hpc" ~/.claude/skills/spartan-hpc
 
@@ -28,9 +30,23 @@ Start it from an Opus session.
 When the task leaves decisions open, it interviews you with the `grilling` skill before planning, if that skill is installed.
 Plans are written to `~/.claude/plans/`, and the plan changes only with your approval.
 
-`sci-review` also runs only when typed: `/sci-review`, optionally with a path or a focus.
-It needs `plan-build` linked alongside it, and follows Balaban et al. (2021), "Ten simple rules for quick and dirty scientific programming" (doi:10.1371/journal.pcbi.1008549).
+`sci-review` runs only when typed.
+Type `/sci-review` to infer the profile from the repo, `/sci-review library` to name it, `/sci-review paper +handoff` to add the handoff checks, or `/sci-review release` for the release checklist.
+Add a path or a focus after the profile if you want one.
+The profiles are `paper`, `library` and `data`, and the add-ons are `+handoff` and `release`.
+It needs `plan-build` linked alongside it, and it uses `sci-prose` for the prose dimension.
 Its tooling table covers Python, R, Julia, shell and Wolfram Language, with a fuller guide for R that relies on `rig-proj`.
+
+`sci-review` draws on five papers:
+
+- Wilson et al. (2014), "Best Practices for Scientific Computing" (doi:10.1371/journal.pbio.1001745), for the shared code dimensions.
+- Wilson et al. (2017), "Good enough practices in scientific computing" (doi:10.1371/journal.pcbi.1005510), for how far to take each practice.
+- Sandve et al. (2013), "Ten Simple Rules for Reproducible Computational Research" (doi:10.1371/journal.pcbi.1003285), for the `paper` profile.
+- Hunter-Zinck et al. (2021), "Ten simple rules on writing clean and reliable open-source scientific software" (doi:10.1371/journal.pcbi.1009481), for the `library` profile.
+- Barker et al. (2022), "Introducing the FAIR Principles for research software" (doi:10.1038/s41597-022-01710-x), for the release checklist and the `data` profile.
+
+`sci-prose` loads by itself when Claude writes or reviews documentation in a research repo.
+Its rules come from the Google developer documentation style guide, three rules from ASD-STE100 Simplified Technical English, and mathematical-writing convention.
 
 `rig-proj` loads by itself in any repo with an `rproj.toml`.
 It needs [rig](https://rig.r-lib.org) and describes rig 0.11.1, where `rig proj` is experimental; it tells Claude to check the installed version and trust `rig proj --help` over its own text.
