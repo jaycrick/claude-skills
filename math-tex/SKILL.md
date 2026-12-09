@@ -120,7 +120,9 @@ Choose the environment by what the display is.
 A `split` row has one `&`; a second one stops the build.
 `aligned` as the whole body of an `equation` is a finding: use `split`. The one exception is a proof that ends in the display, below.
 
-When a proof ends in a multi-line display, set the lines in `aligned` inside the `equation` and put `\qedhere` after `\end{aligned}`. Inside `split`, `\qedhere` removes the equation number.
+When a proof ends in a multi-line display, set the lines in `aligned` inside the `equation` and put `\qedhere` at the end of the last row, after the period: `… \diff t. \qedhere \end{aligned}`.
+The number stays centred on the block and the box ends the last line.
+Inside `split`, `\qedhere` removes the equation number; after `\end{aligned}` it centres the box on the block, away from the last line.
 A blank line before or after a display starts a new paragraph; the lead-in and the display are one sentence.
 
 A case broken over two lines:

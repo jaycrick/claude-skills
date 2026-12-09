@@ -247,7 +247,7 @@ def check_prose(f):
     for m in re.finditer(r"\\end\{(?:equation|align|gather|multline)\*?\}\s*(?:\\end\{adjustwidth\}\s*)?\\end\{proof\}", t):
         opens = list(re.finditer(r"\\begin\{(?:equation|align|gather|multline)\*?\}", t[: m.start()]))
         if opens and "\\qedhere" not in t[opens[-1].start() : m.start()]:
-            f.add(m.start(), "Q1", "proof ends in a display: put \\qedhere after the punctuation (after \\end{aligned}, never inside split)")
+            f.add(m.start(), "Q1", "proof ends in a display: put \\qedhere after the final punctuation, on the last row inside aligned (never inside split)")
     for m in re.finditer(r"\\(?:c|C|eq|auto)?ref\{\s+|\\c?ref\{[^}]*,\s+[^}]*\}", t):
         f.add(m.start(), "X2", "space inside a reference key: the key is not found")
     for m in re.finditer(r"\$\$", t):

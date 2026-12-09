@@ -151,7 +151,7 @@ A bad break shows in the PDF or as an overfull line in the `.log`.
 | Theorems, lemmas, propositions and corollaries: bold head, body set off from the text | MiT 6.3.1 | `amsthm` style `plain` | source |
 | The body is slanted where the text font has a slanted face, italic where it has none | K 3.2; house rule | see "Theorem bodies" in `SKILL.md` | source |
 | Definitions, remarks and examples: bold head, roman body | MiT 6.3.2 | `amsthm` style `definition` | source |
-| Proofs: italic head, roman body, an end mark | MiT 6.3.4; K 1.4 | `proof` environment; `\qedhere` when the proof ends in a display or list, after `\end{aligned}` for a multi-line display, never inside `split` | Q1 |
+| Proofs: italic head, roman body, an end mark | MiT 6.3.4; K 1.4 | `proof` environment; `\qedhere` when the proof ends in a display or list, at the end of the last row inside `aligned` for a multi-line display, never inside `split` | Q1 |
 
 ## Text typography
 
