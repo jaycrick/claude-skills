@@ -1,0 +1,17 @@
+% Default bibliography setup. Needs biblatex-ext and biber.
+% In the text:  \textcite{key}            -> Jones and Smirnov [18]
+%               \parencite[Theorem 2]{key} -> [18, Theorem 2]
+% In the list:  numbered, alphabetical by author, title in italic,
+%               journal in roman, volume in bold, year in parentheses.
+\usepackage[
+  backend=biber,
+  style=ext-numeric-comp,
+  sorting=nyt,
+  giveninits=true,
+  articlein=false,
+]{biblatex}
+\DeclareFieldFormat*{title}{\mkbibemph{#1}}
+\DeclareFieldFormat*{journaltitle}{#1}
+\DeclareFieldFormat*{booktitle}{#1}
+\DeclareFieldFormat[book,collection,proceedings,thesis]{title}{\mkbibemph{#1}}
+\DeclareFieldFormat[article,periodical]{volume}{\mkbibbold{#1}}

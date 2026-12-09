@@ -1,0 +1,38 @@
+% Upright d, e and i (ISO 80000-2), each through one macro.
+% Paste into the preamble, or \input this file. Needs amsmath.
+
+% Differential d.
+%   \int f(x) \diff x     thin space before the d, none after it
+%   \diff^2 x             the superscript sits on the d
+%   \diff(x + y)          no kern is removed before a fence
+% Why it is built this way:
+%   \mathop gives the operator spacing, so the thin space before the d is automatic.
+%   \mathstrut stops TeX from re-centring a one-character operator on the math axis.
+%   \nolimits keeps a superscript beside the d in a display.
+%   The look-ahead removes the operator's trailing thin space (\!) unless a fence follows,
+%   where TeX adds none.
+\makeatletter
+\providecommand*{\diff}{}
+\renewcommand*{\diff}%
+{\@ifnextchar^{\DIfF}{\DIfF^{}}}
+\def\DIfF^#1{%
+  \mathop{\mathrm{\mathstrut d}}%
+\nolimits^{#1}\gobblespace}
+\def\gobblespace{%
+\futurelet\diffarg\opspace}
+\def\opspace{%
+  \let\DiffSpace\!%
+  \ifx\diffarg(%
+    \let\DiffSpace\relax
+    \else
+    \ifx\diffarg[%
+      \let\DiffSpace\relax
+      \else
+      \ifx\diffarg\{%
+        \let\DiffSpace\relax
+      \fi\fi\fi\DiffSpace}
+\makeatother
+
+% Euler's number and the imaginary unit.
+\providecommand*{\eu}{\ensuremath{\mathrm{e}}}
+\providecommand*{\iu}{\ensuremath{\mathrm{i}}}

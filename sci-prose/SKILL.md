@@ -6,7 +6,7 @@ description: The writing standard for research-software documentation. Use when 
 # Scientific prose
 
 This skill governs the prose of a research repo: READMEs, docs pages, docstrings, Quarto and R Markdown narrative, changelogs and code comments.
-Journal manuscripts follow the journal and are out of scope.
+Papers, proofs and other mathematical writing follow the `math-prose` skill, and their LaTeX follows `math-tex`.
 Apply the rules to text you write.
 Leave other text as it is unless asked to review it.
 
@@ -14,7 +14,7 @@ The rules come from three sources:
 
 - the [Google developer documentation style guide](https://developers.google.com/style), the default for anything this skill does not settle;
 - three rules from ASD-STE100 Simplified Technical English: one word per meaning, one instruction per sentence, and noun clusters of at most three words;
-- mathematical-writing convention, stated here as this skill's own rules. Higham, "Handbook of Writing for the Mathematical Sciences" (SIAM), is further reading.
+- mathematical-writing convention, stated in the `math-prose` skill.
 
 Precedence: the repo's own stated conventions, then this skill, then the Google guide.
 The owner's standing rules count as the repo's conventions.
@@ -112,13 +112,13 @@ State what was not checked.
 
 ## Mathematics
 
-When the text contains equations, read [`reference/mathematics.md`](reference/mathematics.md).
+When the text contains equations, follow the `math-prose` skill where it is installed.
 In short:
 
 - Define each symbol at or before first use.
 - Give each symbol one meaning.
 - Follow the notation of the cited source.
-- Match the names in the code.
+- Match the names in the code, so a reader can move between the text and the script.
 - Start a sentence with a word, never a symbol.
 - Punctuate displayed equations as part of their sentence.
 - Make it plain whether a statement is a definition, an assumption, an exact result, an approximation or a heuristic.

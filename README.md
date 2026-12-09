@@ -4,6 +4,8 @@ Personal skills for Claude Code.
 
 | Skill | What it does |
 |---|---|
+| [math-prose](math-prose/SKILL.md) | The writing standard for mathematical prose: statements, symbols in sentences, notation and proofs, in papers, notes and slides |
+| [math-tex](math-tex/SKILL.md) | The typesetting standard for mathematics in LaTeX: displays, line breaks, fences, numbering and cross-references, checked in the source and the PDF |
 | [paper-renamer](paper-renamer/SKILL.md) | Renames papers and textbooks to `Authors - Year - Title [Edition].pdf` |
 | [plan-build](plan-build/SKILL.md) | Opus writes a stepwise plan (or critiques a draft one), Sonnet subagents build it one step at a time, and Opus reviews each step against the plan |
 | [rig-proj](rig-proj/SKILL.md) | Manages R projects with rig (`rproj.toml`, `rproj.lock`, `.rvenv`): packages, upgrades, running scripts, tests and Quarto, CI, and converting from renv |
@@ -16,6 +18,8 @@ Personal skills for Claude Code.
 Link a skill into your personal skills folder (run from the repo root):
 
     mkdir -p ~/.claude/skills
+    ln -s "$PWD/math-prose" ~/.claude/skills/math-prose
+    ln -s "$PWD/math-tex" ~/.claude/skills/math-tex
     ln -s "$PWD/paper-renamer" ~/.claude/skills/paper-renamer
     ln -s "$PWD/plan-build" ~/.claude/skills/plan-build
     ln -s "$PWD/rig-proj" ~/.claude/skills/rig-proj
@@ -46,7 +50,23 @@ Its tooling table covers Python, R, Julia, shell and Wolfram Language, with a fu
 - Barker et al. (2022), "Introducing the FAIR Principles for research software" (doi:10.1038/s41597-022-01710-x), for the release checklist and the `data` profile.
 
 `sci-prose` loads by itself when Claude writes or reviews documentation in a research repo.
-Its rules come from the Google developer documentation style guide, three rules from ASD-STE100 Simplified Technical English, and mathematical-writing convention.
+Its rules come from the Google developer documentation style guide and three rules from ASD-STE100 Simplified Technical English.
+It hands text with equations to `math-prose`.
+
+`math-prose` and `math-tex` load by themselves when Claude writes or reviews mathematics, and each can be typed: `/math-prose <file or folder>` or `/math-tex <file or folder>`.
+Both review by default and edit when asked.
+`math-prose` covers the wording; `math-tex` covers the LaTeX source and, when a PDF sits beside it, the typeset page.
+Papers and notes get the full rules; beamer slides get a lighter set.
+`math-tex` needs Python 3 and `chktex`, and its default bibliography setup needs `biblatex-ext` and `biber`.
+
+The two draw on four sources:
+
+- Halmos (1970), "How to Write Mathematics", L'Enseignement Mathématique 16, 123-152.
+- Hwang (1995), "Writing in the Age of LaTeX", Notices of the AMS 42(8), 878-882.
+- Swanson (1999), *Mathematics into Type*, updated edition, American Mathematical Society.
+- Krantz (2001), *Handbook of Typography for the Mathematical Sciences*, Chapman & Hall/CRC.
+
+Where the sources disagree, the skills state one choice: every display is numbered and punctuated, fences have explicit sizes and nest as `{[(())]}`, and the differential, Euler's number and the imaginary unit are upright.
 
 `rig-proj` loads by itself in any repo with an `rproj.toml`.
 It needs [rig](https://rig.r-lib.org) and describes rig 0.11.1, where `rig proj` is experimental; it tells Claude to check the installed version and trust `rig proj --help` over its own text.
