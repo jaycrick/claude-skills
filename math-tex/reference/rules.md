@@ -31,13 +31,14 @@ TeX sets most spacing from the class of each symbol, so the rule is to give each
 | Thin space after the commas of a list | MiT 3.1.3d | Automatic; write `x_1, \dots, x_n`, never `x_1,\dots,x_n` joined by hand kerns | source |
 | Thin space before a differential | MiT 3.1.3e, 3.1.3i | `\diff` (see `assets/macros.tex`); TeX adds no space before a bare `d` | M2 |
 | Thin space after a roman function name, none before a fence | MiT 3.1.3f; K 2.8 | `\sin`, `\log`, `\exp`; a new name through `\DeclareMathOperator` or `\operatorname` | M3 |
-| Thin space around a single bar or a colon used as a symbol | MiT 3.1.3g | `\mid` for "given" and "such that"; `\colon` in `f\colon A \to B`; `\lvert x \rvert` for paired bars | source |
+| Thin space around a single bar or a colon used as a symbol | MiT 3.1.3g | `\mid` for "given" and "such that", never a bare `|`; `\colon` in `f\colon A \to B`; `\lvert x \rvert` for paired bars | M5 |
 | Thin space before a back subscript | MiT 3.1.3h | `a\,{}_2x`, or `\prescript` from `mathtools` | source |
 | Thick space before the parenthesis of a congruence | MiT 3.1.4a | `\pmod{q}`; `\bmod` for the binary operator | source |
 | Thick space before a condition in text | MiT 3.1.4b | `$t_n$ $(n = 1, 2, \dots)$` as two formulas, or `\ (n = 1, 2, \dots)` | source |
 | Em quad between a formula and words in a display, and around a conjunction | MiT 3.1.5; K 2.7 | `\quad\text{for some } q`, `\quad\text{or}\quad` | source |
 | Two-em quad between two equations on one line, and before a condition on the equation | MiT 3.1.6; K 2.7 | `x = a, \qquad y = b`; `x^n = A \qquad (n = 0, 1, \dots, p)` | source |
 | Multiple integrals share their spacing | K 2.7 | `\iint`, `\iiint`; never `\int\!\!\int` | source |
+| No space set by hand where TeX spaces the symbols | MiT 3.1.2-3.1.3; K 2.7 | remove `\!\cdot\!`, `\quad,` and kin; give a symbol its class instead | K1 |
 
 ## Symbols and type
 
@@ -46,7 +47,7 @@ TeX sets most spacing from the class of each symbol, so the rule is to give each
 | A variable is italic wherever it stands, including alone in text | MiT 2.3.1; K 2.8 | `$x$` in running text | source |
 | An abbreviation of a word is roman: functions, operators, named properties, subscripts that are labels | MiT 2.3.2, 2.4.5, Table 5 | `\DeclareMathOperator`, `\operatorname`; `x_{\mathrm{max}}`; `\text{}` only for words of the sentence | M3 |
 | The differential, Euler's number and the imaginary unit are upright | house rule (ISO 80000-2) | `\diff`, `\eu`, `\iu` from `assets/macros.tex` | M0, M2 |
-| Number sets and the probability and expectation signs are blackboard bold, each through a macro | K 2.8; MiT 2.4.8e | `\R`, `\N`, `\E`, `\P` defined once in the preamble | M1 |
+| Number sets and the expectation sign are blackboard bold, each through a macro; probability is `\Pr` or a blackboard-bold macro, one sign throughout | K 2.8; MiT 2.4.8e, Table 5 | `\R`, `\N`, `\E` defined once in the preamble; `\Pr` | M1 |
 | A vector is bold, not an arrow | MiT 2.4.8a | one macro, such as `\vect{x}` | source |
 | One embellishment per letter; none under a letter | MiT 2.4.6; K 1.2, 2.8 | a superscript mark (`A'`, `A^*`, `A^\sim`), or another alphabet; *advisory* | source |
 | A wide hat, tilde or bar over a group gives way to a function-style name | MiT 2.4.7; K 1.2 | `\mathcal{F}(A + B)` for a wide hat; `(A + B)^\sim`; *advisory* | source |
@@ -150,7 +151,7 @@ A bad break shows in the PDF or as an overfull line in the `.log`.
 | Theorems, lemmas, propositions and corollaries: bold head, body set off from the text | MiT 6.3.1 | `amsthm` style `plain` | source |
 | The body is slanted where the text font has a slanted face, italic where it has none | K 3.2; house rule | see "Theorem bodies" in `SKILL.md` | source |
 | Definitions, remarks and examples: bold head, roman body | MiT 6.3.2 | `amsthm` style `definition` | source |
-| Proofs: italic head, roman body, an end mark | MiT 6.3.4; K 1.4 | `proof` environment; `\qedhere` when the proof ends in a display or list | Q1 |
+| Proofs: italic head, roman body, an end mark | MiT 6.3.4; K 1.4 | `proof` environment; `\qedhere` when the proof ends in a display or list, after `\end{aligned}` for a multi-line display, never inside `split` | Q1 |
 
 ## Text typography
 
@@ -170,13 +171,14 @@ A bad break shows in the PDF or as an overfull line in the `.log`.
 ## Page
 
 Apply this section when the document uses no journal class.
+Under a journal class, still report lines in the margin, overprinting and an equation number pushed off its line, under "First"; leave the rest to the class.
 
 | Rule | Source | Construct | Check |
 |---|---|---|---|
 | No line runs into the margin | K 1.5 | reword, hyphenate (`\hyphenation{}`), or display the formula | log `Overfull \hbox` |
 | No loose line | K 1.5 | reword | log `Underfull \hbox (badness` over 5000 |
-| No page break inside a multi-line equation, or between a lead-in and its display | K 2.8 | leave `\allowdisplaybreaks` off; reword to move the break | PDF |
+| No page break inside a multi-line equation, or between a lead-in and its display | K 2.8 | leave `\allowdisplaybreaks` off; reword to move the break. A display wrapped in a list environment (`adjustwidth`) can break before it whatever `\nopagebreak` says: wrap it in an environment that sets `\@beginparpenalty=\@M` | PDF |
 | A heading has at least two lines of its section below it on the page | K 1.5, 2.8 | automatic in standard classes | PDF |
-| No widow or orphan | K 1.5, 2.8 | `\widowpenalty=10000 \clubpenalty=10000` | PDF |
+| No widow or orphan | K 1.5, 2.8 | `\widowpenalty=10000 \clubpenalty=10000`; `\displaywidowpenalty=10000` for the line before a display | PDF |
 | A figure sits at the top or bottom of a page, in the section that cites it | MiT 6.7.1 | `[tb]` placement | PDF |
 | A table's caption stands above it, a figure's below | MiT 6.7 | `\caption` before `tabular`, after `\includegraphics` | source |

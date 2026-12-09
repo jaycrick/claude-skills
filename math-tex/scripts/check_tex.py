@@ -148,6 +148,8 @@ def check_display(f, env, star, start, body, envpos, profile):
         tail = clean_tail(body)
         if tail and tail[-1] not in ".,;:":
             f.add(start + len(body.rstrip()), "P1", "display ends without punctuation")
+    if env == "equation" and re.fullmatch(r"\s*(?:\\label\{[^}]*\}\s*)?\\begin\{aligned\}.*\\end\{aligned\}\s*[.,;]?\s*(?:\\label\{[^}]*\}\s*)?", body, flags=re.S) and "\\qedhere" not in body:
+        f.add(envpos, "B1", "aligned as the whole equation: use split")
     if env in ("align", "flalign", "alignat", "multline"):
         rs = list(rows(body))
         cont = [o for o, r in rs[1:] if re.match(r"\s*&\s*(?:\\qquad|\\quad)?\s*(?:%s|[+\-]|\\times|\\cdot)" % VERB, r)]
@@ -177,7 +179,12 @@ def check_math(f, start, body, inline):
         f.add(start + m.start(), "F1", "\\%s: use an explicit size (\\bigl ... \\Biggr) or a paired-delimiter macro" % m.group(1))
     # fence nesting
     stack = []
-    for m in re.finditer(r"\\[{}]|\\[a-zA-Z]+|[()\[\]]", body):
+    scan = body
+    for pm in re.finditer(r"\\[hv]?phantom\s*(?=\{)", body):
+        arg, end = brace_arg(body, pm.end())
+        if arg is not None:
+            scan = scan[: pm.start()] + " " * (end - pm.start()) + scan[end:]
+    for m in re.finditer(r"\\[{}]|\\[a-zA-Z]+|[()\[\]]", scan):
         t = m.group(0)
         if t in ("\\lbrace",):
             t = "\\{"
@@ -223,6 +230,14 @@ def check_math(f, start, body, inline):
     for m in re.finditer(r"(?<![\\a-zA-Z{])(?:%s)(?![a-zA-Z])" % FUNCS, body):
         if not re.search(r"\\(?:text|mathrm|operatorname|label|ref|eqref|cref|tag|intertext|shortintertext)\*?\{[^}]*$", body[: m.start()]):
             f.add(start + m.start(), "M3", "function name in italic: use \\%s or \\operatorname" % m.group(0))
+    for m in re.finditer(r"(?:[A-Za-z}]|\\[a-zA-Z]+)\s*(?:\\[bB]igg?l)?\s*[(\[]((?:[^()\[\]]|\([^()]*\))*)[)\]]", body):
+        inner = re.sub(r"\\[lr][vV]ert|\\\||\|\|", "", m.group(1))
+        if inner.count("|") == 1 and not re.search(r"\\(?:left|right|[bB]igg?[lrm]?)\s*\|", m.group(1)):
+            f.add(start + m.start(), "M5", "bare | for \"given\": use \\mid")
+    for m in re.finditer(r"\\text(?:rm)?\{(Var|Cov|var|cov|Corr|corr|argmax|argmin|sgn|diag|tr|rank|Pr)\}|\\arg\s*\\(?:max|min)\b", body):
+        f.add(start + m.start(), "M3", "operator set as text: declare it with \\DeclareMathOperator")
+    for m in re.finditer(r"\\!\s*\\cdot\s*\\!|\\q?quad\s*[,.;]", body):
+        f.add(start + m.start(), "K1", "spacing set by hand: let TeX space the symbols")
     for m in re.finditer(r"(?<!\.)\.\.\.(?!\.)", body):
         f.add(start + m.start(), "M4", "typed dots: use \\dots")
 
@@ -232,7 +247,7 @@ def check_prose(f):
     for m in re.finditer(r"\\end\{(?:equation|align|gather|multline)\*?\}\s*(?:\\end\{adjustwidth\}\s*)?\\end\{proof\}", t):
         opens = list(re.finditer(r"\\begin\{(?:equation|align|gather|multline)\*?\}", t[: m.start()]))
         if opens and "\\qedhere" not in t[opens[-1].start() : m.start()]:
-            f.add(m.start(), "Q1", "proof ends in a display: put \\qedhere before the display's last punctuation")
+            f.add(m.start(), "Q1", "proof ends in a display: put \\qedhere after the punctuation (after \\end{aligned}, never inside split)")
     for m in re.finditer(r"\\(?:c|C|eq|auto)?ref\{\s+|\\c?ref\{[^}]*,\s+[^}]*\}", t):
         f.add(m.start(), "X2", "space inside a reference key: the key is not found")
     for m in re.finditer(r"\$\$", t):
@@ -252,8 +267,13 @@ def check_prose(f):
     body_txt = masked[f.body_start:]
     off = f.body_start
     for m in re.finditer(r"(?:(?<=[.!?])[ \t]*\n[ \t]*|(?<=[.!?]) +|\n[ \t]*\n[ \t]*)\$", body_txt):
+        if re.search(r"(?:\b(?:i\.i\.d|resp|e\.g|i\.e|cf|etc|vs|al|Fig|Eq|Sec|No|approx)|\b[A-Z])\.\s*$", body_txt[max(0, m.start() - 12) : m.start() + 1]):
+            continue
         f.add(off + m.end() - 1, "S1", "sentence starts with a symbol: start it with a word")
     for m in re.finditer(r"\$\s*,\s*\$", body_txt):
+        around = body_txt[max(0, m.start() - 120) : m.end() + 120]
+        if re.search(r"\b(?:where|with|and|for)\b", body_txt[max(0, m.start() - 80) : m.start()]) or around.count("$,") + around.count("$ ,") > 1:
+            continue
         f.add(off + m.start(), "S2", "formulas separated only by a comma: put a word between them")
     for pat, code, msg in (
         (r"\b[Aa]ny\b", "W1", '"any": write "each", "every" or "some"'),
@@ -309,7 +329,10 @@ def main():
     alltext = definitions(files)
     profile = args.profile or ("slides" if re.search(r"\\documentclass(?:\[[^\]]*\])?\{beamer\}", alltext) else "paper")
     print("profile: %s" % profile)
+    need = {"diff": re.search(r"\\i+nt\b", alltext), "eu": re.search(r"(?<![\\a-zA-Z])e\^|\\exp\b|\\eu\b", alltext), "iu": re.search(r"\\iu\b", alltext)}
     for name in ("diff", "eu", "iu"):
+        if args.only == "prose" or not need[name]:
+            continue
         if not re.search(r"\\(?:(?:(?:re)?newcommand|providecommand)\*?\s*\{?\\%s\b|def\\%s\b|DeclareMathOperator\*?\{\\%s\})" % (name, name, name), alltext):
             print("preamble: [M0] \\%s is not defined in these files or the files they input: add assets/macros.tex" % name)
     counts = Counter()
@@ -329,7 +352,10 @@ def main():
         for f in files:
             out = subprocess.run(["chktex", "-q", "-I0", "-n1", "-n3", "-n11", "-n24", "-n36", "-n44", "-n46",
                                   "-f", "%f:%l: [chktex %n] %m\n", f.path], capture_output=True, text=True).stdout
-            sys.stdout.write(out)
+            tie = [l.split(":")[1] for l in out.splitlines() if "[chktex 2]" in l]
+            sys.stdout.write("".join(l + "\n" for l in out.splitlines() if "[chktex 2]" not in l))
+            if tie:
+                print("%s: [chktex 2] no ~ before a reference or citation, %d lines: %s" % (f.path, len(tie), ", ".join(tie)))
     print("\n" + "  ".join("%s=%d" % kv for kv in sorted(counts.items())) if counts else "\nno findings")
 
 

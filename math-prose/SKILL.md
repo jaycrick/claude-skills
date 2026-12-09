@@ -20,7 +20,7 @@ Review is the default: report findings and leave the text as it is.
 
 1. **Scope.** List the files in scope, following `\input` and `\include` from the root file.
 2. **Profile.** `slides` for a presentation; `paper` for everything else, notes and logbook entries included. State it in the report.
-3. **Notation list.** Read the whole document once and list every symbol with the place it is defined and each meaning it is given. A symbol here is a letter or macro that names an object of the paper: leave out bound variables (integration variables, summation indices, dummy arguments) and standard operators (`\Pr`, `\E`, `\exp`). Judge two symbols on the page, not in the source: a macro and a raw letter that print alike are one symbol. A figure caption counts as a place of definition. The list is the evidence for the rules under "Notation".
+3. **Notation list.** Read the whole document once and list every symbol with the place it is defined and each meaning it is given. A symbol here is a letter or macro that names an object of the paper: leave out bound variables (integration variables, summation indices, dummy arguments) and standard operators (`\Pr`, `\E`, `\exp`). Judge two symbols on the page, not in the source: a macro and a raw letter that print alike are one symbol. A figure caption counts as a place of definition. The list is the evidence for the rules under "Notation"; the report shows only the symbols with a problem, and a count of the rest.
 4. **Checker.** Where the text is LaTeX and `math-tex` is installed, run its `scripts/check_tex.py --only prose <files in scope>`. Each line is a candidate: open it and keep it only if the rule applies.
 5. **Read.** Read every file against each section below, captions and footnotes included.
 6. **Report.** Use the format under "Report".
@@ -51,7 +51,7 @@ Start every sentence with a word, and every clause after a comma with a word (H 
 > Poor: "$H(s)$ is the level of the search at time $s$."
 > Repair: "The level of the search at time $s$ is $H(s)$."
 
-Separate two formulas with a word (H 17).
+Separate two formulas with a word (H 17). A list of formulas after "where" or "with", as in "where $a > 0$, $b > 0$ and $c > 0$", is already separated by its sentence.
 
 > Poor: "For invertible $X$, $X^*$ is also invertible."
 > Repair: "For invertible $X$, the adjoint $X^*$ is also invertible."
@@ -165,7 +165,7 @@ Keep every qualifier that changes the meaning, such as "almost surely" or "for s
 Profile: <paper | slides>. Scope: <files reviewed>. Out of scope: <files not input, empty files>.
 
 ## First
-At most ten findings, ranked by how much they cost a reader: an unproved step, a wrong or circular reference, a symbol never defined, an unfinished proof, draft residue.
+At most ten findings, ranked by how much they cost a reader: an unproved step, a wrong or circular reference, a symbol never defined, an unfinished proof, draft residue (notes to self, and journal-template placeholder text).
 
 ## Notation
 | Symbol | Meaning | Defined at | Problem |
@@ -177,6 +177,7 @@ At most ten findings, ranked by how much they cost a reader: an unproved step, a
 ## Consider
 - `<file>:<line>` <advisory rule> — <suggestion>
 - Grammar and typos: <one list of `file:line` and fix>
+- Claims outside the mathematics (about the data or the application) that need support: <list>
 
 ## For the author
 Suspected slips in the mathematics, seen while reading; not checked.

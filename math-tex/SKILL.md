@@ -23,8 +23,10 @@ Review is the default: report findings and leave the files as they are.
 3. **Preamble.** Read the root file's preamble and every file it inputs. Note the engine, the packages, the macros the document already defines, and any journal class. Write every replacement in the document's own macros; a passage that bypasses one of them (`\mathbf{1}_A` where the document defines `\ind`) is a finding.
 4. **Checker.** Run `python3 <skill>/scripts/check_tex.py --only tex --chktex <the files from step 1>`. Each line is a candidate: open the line, and keep it only if the rule applies. Codes B5 and X2 break the build or a reference; report them first.
 5. **Source.** Read every file in scope against [`reference/rules.md`](reference/rules.md), section by section. The checker sees single lines; reading finds the wrong environment for a display, a break in a poor place, inconsistent fences across the lines of one equation, spacing set by hand, and draft residue (notes to self, placeholder text, duplicated lines).
-6. **Page.** Read the PDF for the rows of `rules.md` whose check is "PDF", and the `.log` for errors, overfull and underfull lines, and undefined references. When the PDF is missing or older than the source, compile into a scratch folder so the owner's folder is untouched: `latexmk -<engine> -shell-escape -interaction=nonstopmode -outdir=<scratch> <root>`. A compile error is the first finding. Check in the PDF that each `\cref` prints the right name: on a shared theorem counter a lemma can print as "Theorem".
+6. **Page.** Read the PDF for the rows of `rules.md` whose check is "PDF", and the `.log` for errors, overfull and underfull lines, and undefined references. When the PDF is missing or older than the source, compile into a scratch folder so the owner's folder is untouched: `latexmk -<engine> -f -shell-escape -interaction=nonstopmode -outdir=<scratch> <root>`; `-f` carries on past an error so references and the bibliography still resolve. A compile error is the first finding. Check in the PDF that each `\cref` prints the right name: on a shared theorem counter a lemma can print as "Theorem".
 7. **Report.** Use the format under "Report".
+
+**Re-review.** When asked to re-evaluate after the owner's fixes, review the files the owner changed in full, then compare with the earlier report: list which findings are fixed, which remain, and which faults the fixes introduced. A file the owner did not change is reported as "unchanged; earlier findings stand".
 
 The review is done when every file in scope has findings or a "clean" verdict, every section of `rules.md` has been applied, and every checker line is either reported or listed as dismissed with its reason.
 
@@ -37,6 +39,7 @@ These settle points on which the sources differ.
 
 **Number every display.**
 In the `paper` profile each display carries a number: `equation`, `align`, `gather`.
+First decide whether the formula should be displayed at all (`rules.md`, "Display or text"); a formula run into the text needs no number.
 A starred environment, `\[ \]` or `\notag` is a finding.
 An author cannot know which equation a reader or referee will want to cite (Hw 10).
 One equation gets one number, however many lines it takes.
@@ -48,7 +51,7 @@ Where the sentence runs on after the display and its grammar takes no mark ("…
 
 **Upright d, e and i, through macros.**
 The differential is `\diff`, Euler's number `\eu`, the imaginary unit `\iu`.
-Check that the document defines all three.
+Check that the document defines each of the three it uses, or would use once its bare `d`, `e` and `i` are replaced.
 Where one is missing, report it and give the block from [`assets/macros.tex`](assets/macros.tex) to add to the preamble; that file explains how `\diff` gets its spacing.
 A bare `dx` or `e^{...}` is then a finding.
 
@@ -63,7 +66,8 @@ Slash a fraction in running text and in a sub- or superscript, with enough paren
 Stack a fraction in a display.
 
 **Blackboard bold through macros.**
-`\R`, `\N`, `\E`, `\P` and their kin are defined once in the preamble; `\mathbb` or `\symbb` in the body is a finding.
+Number sets and expectation (`\R`, `\N`, `\E` and their kin) are blackboard bold, each defined once in the preamble; `\mathbb` or `\symbb` in the body is a finding.
+Probability may be the roman `\Pr` or a blackboard-bold macro; either passes when the document uses one sign for it throughout.
 
 **Cross-references.**
 Use `\cref` for a theorem, section, figure or table.
@@ -114,6 +118,9 @@ Choose the environment by what the display is.
 `align` or `multline` for a single equation is a finding: `align` numbers each line as if it were its own equation, and `split` gives the one number, centred on the block.
 `eqnarray` and `$$` are findings.
 A `split` row has one `&`; a second one stops the build.
+`aligned` as the whole body of an `equation` is a finding: use `split`. The one exception is a proof that ends in the display, below.
+
+When a proof ends in a multi-line display, set the lines in `aligned` inside the `equation` and put `\qedhere` after `\end{aligned}`. Inside `split`, `\qedhere` removes the equation number.
 A blank line before or after a display starts a new paragraph; the lead-in and the display are one sentence.
 
 A case broken over two lines:
