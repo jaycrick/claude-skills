@@ -15,8 +15,9 @@ Quotas for the public partitions are in the Limits table of [`../SKILL.md`](../S
 | `long` | 2 | 128 | 976990 | Xeon Gold 6448H | `sr`, `avx512` |
 | `bigmem` | 9 | 72 | 2970000 | Xeon Gold 6254 | `physg5`, `avx512` |
 | `bigmem` | 6 | 128 | 4060000 | Xeon Gold 6448H | `sr`, `avx512` |
-| `gpu-a100` | 29 | 32 | 479910 | Xeon Gold 6326 | 4 × A100 80 GB |
+| `gpu-a100` | 25 | 32 | 479910 | Xeon Gold 6326 | 4 × A100 80 GB |
 | `gpu-a100-short` | 2 | 32 | 479910 | Xeon Gold 6326 | 4 × A100 80 GB |
+| `gpu-a100-mig` | 2 | 32 | 479910 | | 24 × `1g.10gb` and 4 × `1g.20gb` A100 slices |
 | `gpu-h100` | 16 | 64 | 950000 | Xeon Platinum 8462Y+ | 4 × H100 80 GB |
 | `gpu-l40s` | 10 | 64 | 950000 | Xeon Platinum 8562Y+ | 4 × L40S 48 GB |
 
@@ -24,6 +25,7 @@ Quotas for the public partitions are in the Limits table of [`../SKILL.md`](../S
 - `#SBATCH --constraint=<tag>` pins a job to a node type, e.g. `sr` or `physg5`.
 - `sapphire` and `cascade` nodes are linked by 50 Gb low-latency networking, which is what multi-node MPI needs.
 - GPU requests: `#SBATCH --gres=gpu:N` with no `--qos` line on public partitions.
+- `gpu-a100-mig` hands out slices of an A100: `#SBATCH --gres=gpu:1g.10gb:1`. Request one slice per job.
 - Relative speed: H100 runs the tested applications 25% to 200% faster than A100. L40S has less GPU memory (48 GB).
 
 ## Private partitions
@@ -42,8 +44,30 @@ Access is requested through a help ticket.
 
 ## Partitions the wiki does not describe
 
-`sinfo` also shows partitions such as `gpu-a100-preempt`, `gpu-l40s-preempt`, `gpu-a100-mig` and test partitions.
-Their rules are unpublished (a preempt partition can cancel a job when the hardware's owner needs it), so name one to the user as an option and use it only on their say-so.
+`sinfo` also shows partitions such as `gpu-a100-preempt`, `gpu-l40s-preempt` and test partitions.
+Their rules are unpublished.
+Preempt partitions charge nothing, and can cancel a job after its first hour when the hardware's owner needs it.
+Name one to the user as an option and use it only on their say-so.
+
+## What a job costs
+
+Fairshare is computed from billed usage: the partition's weights times the job's resources, times the QoS usage factor (tiers in [`../SKILL.md`](../SKILL.md)).
+
+| Partition | per CPU | per GB | per GPU |
+|---|---|---|---|
+| `sapphire` | 2.91 | 0.537 | |
+| `cascade` | 1 | 0.1 | |
+| `bigmem` | 1 | 0.001 | |
+| `long` | 10 | 1 | |
+| `interactive` | 50 | 5 | |
+| `gpu-a100`, `gpu-a100-mig`, `gpu-l40s` | 1 | 0.125 | 100 |
+| `gpu-a100-short` | 1 | 0.125 | 200 |
+| `gpu-h100` | 1 | 0.125 | 500 |
+| `gpu-a100-preempt`, `gpu-l40s-preempt` | 0 | 0 | 0 |
+
+- `gpu-h100` charges 5 times `gpu-a100` per GPU, so use it only for code that runs much faster there.
+- `gpu-a100-short` charges double, so it buys an earlier start, not a cheaper job.
+- `interactive` charges the most per core: use it for trials only.
 
 ## How busy is it
 

@@ -22,7 +22,7 @@ Two entry points:
 3. **Login nodes are for housekeeping**: editing, moving files, Slurm commands, and package installs (`pip install` in a venv, `uv sync`, `install.packages()`). Every program run, tests and "quick checks" included, goes through `sbatch`.
 4. **Check sparingly.** Look at a job when the user asks or at an interval matched to its length (minutes for a short job, hours for a long one), one query each time.
 5. **Software comes from modules, a venv, conda or Apptainer** in the user's own space. `sudo`, `apt`/`yum`, Docker, `conda init` and `pip install --user` are all off the table.
-6. **Connections start at the Mac, with git as the exception.** File transfers are `rsync`/`scp` run locally against `hpc:`, and Spartan's nodes do not `ssh` or `scp` out to other hosts. Every git command is available on Spartan, network ones included (`clone`, `fetch`, `pull`, `push`, submodules, and `uv sync` resolving git dependencies). Prefer an HTTPS remote where it works; use SSH remotes where it does not, as with private repositories pulled in as `uv` dependencies. For git over SSH, forward the Mac's agent (`ssh -A -o BatchMode=yes hpc '<git command>'`) so the Mac's key is the one used; any private key kept on Spartan carries a passphrase.
+6. **Connections start at the Mac, with git as the exception.** File transfers are `rsync`/`scp` run locally against `hpc:`, and Spartan's nodes do not `ssh` or `scp` out to other hosts. Every git command is available on Spartan, network ones included (`clone`, `fetch`, `pull`, `push`, submodules, and `uv sync` resolving git dependencies). Prefer an HTTPS remote where it works; use SSH remotes where it does not, as with private repositories pulled in as `uv` dependencies. For git over SSH, forward the Mac's agent (`ssh -A -o BatchMode=yes hpc '<git command>'`) so the Mac's key is the one used; any private key kept on Spartan carries a passphrase. Passwords and keys belong to one person: use only the user's own, and if a shared one turns up, tell the user to change that password or delete that key (sharing gets accounts locked and may lead to a ban).
 7. **Network services are the exception.** No listening ports on login nodes, no always-on web apps, no third party connecting to a compute node. A job that must open a port checks it is free (`/apps/examples/TCP_Ports`), avoids ports below 1024, 8080 and 8888, and puts a password on it. Jupyter and RStudio go through Open OnDemand.
 8. **Spartan holds active data only.** See [`reference/data.md`](reference/data.md) for where each kind of file lives.
 
@@ -34,26 +34,28 @@ If a request can only be met by breaking a rule, say which rule and offer the ne
 1. **Discover** the live state in one call: `hostname`, `sacctmgr -nP show assoc user=$USER format=account,partition,qos`, `sinfo -s`, `check_project_usage`, `check_home_usage`. Done when user, project, reachable partitions and free quota are read from Spartan. Live output overrides every table in this skill.
 2. **Size the request from evidence.** Cores the program will actually keep busy, memory, GPUs, wall time. Use past runs of the same job (`seff <jobid>`, `sacct`) when they exist; otherwise submit a small trial first. Done when each number has a stated source. See [Sizing](#sizing).
 3. **Choose the partition** from [Limits](#limits), checking load with `sinfo -O cpusstate -p <partition>`. Done when the request fits the partition's wall time, per-user quota and a single node type.
-4. **Write the script** from a file in [`templates/`](templates/) ([index](reference/templates.md)). Software lines come from [`reference/software.md`](reference/software.md). Done when every `#SBATCH` line sits above the first command and `--partition`, `--time`, `--cpus-per-task` or `--ntasks`, `--mem` and `--output` are all explicit.
+4. **Write the script** from a file in [`templates/`](templates/) ([index](reference/templates.md)); when the job runs a named application, start from [Worked examples](reference/templates.md#worked-examples). Software lines come from [`reference/software.md`](reference/software.md). Done when every `#SBATCH` line sits above the first command and `--partition`, `--time`, `--cpus-per-task` or `--ntasks`, `--mem` and `--output` are all explicit.
 5. **Validate.** `bash -n script`, then `ssh -o BatchMode=yes hpc 'cd <remote repo> && sbatch --test-only <script>'`, which asks the scheduler for a verdict and start estimate without queuing. Done when both pass and the log directory named in `--output` exists on Spartan.
 6. **Submit** through the repo's launcher where one covers the job (no confirmation needed, per rule 2); otherwise after the user confirms the exact `sbatch` line. Use `--parsable` and report the job ID.
 7. **Monitor** with `squeue --me` and, once running for a minute, `my-job-stats -j <id> -a`. Explain any pending reason using [`reference/troubleshooting.md`](reference/troubleshooting.md). Within the first check of a running job, confirm that the requested cores or GPUs are busy; cancel-and-fix beats letting an idle allocation run.
+   To wait for jobs, run `scripts/wait_jobs.sh <interval seconds> <job id>...` on the Mac as a background task, with the interval matched to the job's length (rule 4).
+   A hand-written loop that pipes `squeue` into `grep -c` or `wc -l` confuses "no jobs left" with "the command failed".
 8. **Close out.** Report state, elapsed vs requested time, CPU and memory efficiency (`seff <id>`), and the corrected request for next time. Done when the user has those five things and knows where the output is.
 
 ## Sizing
 
-- **Defaults when a directive is missing:** 10 minutes, partition `sapphire`, 1 task, 1 CPU, 1 node, 4000 MB per core. Treat a missing `--time` as a bug.
+- **Defaults when a directive is missing:** 10 minutes, partition `sapphire`, 1 task, 1 CPU, 1 node, 4000 MB per core (GPU partitions: 1 CPU and 4000 MB per GPU). Treat a missing `--time` as a bug.
 - **Threads:** Spartan sets `OMP_NUM_THREADS=1`. A job asking for N cores exports `OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK` (and whatever its libraries read: `MKL_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, a `--jobs` flag) or the extra cores sit idle.
 - **Shared-memory work** is `--nodes=1 --ntasks=1 --cpus-per-task=N`. Only MPI programs take `--ntasks > 1` or more than one node; without `--nodes=1` Slurm may spread a non-MPI job across nodes it cannot use.
 - **Memory:** `--mem` is per node, `--mem-per-cpu` per core. `Killed` in a log means the request was exceeded.
 - **Wall time:** measured runtime plus a margin of about 25%. Short, accurate requests start sooner through backfill; a job whose time limit crosses a maintenance window waits until after it.
-- **Priority is fairshare:** it falls with everything the project consumed in the last 14 days, idle allocated cores included. Right-sizing is how the next job starts sooner.
+- **Priority is fairshare:** it falls with everything the project consumed, idle allocated cores included, and the usage halves every 30 days. Partitions charge different rates per core, GB and GPU (see [What a job costs](reference/partitions.md#what-a-job-costs)). Right-sizing is how the next job starts sooner.
 - **GPUs** need evidence that the code uses them and runs faster than on CPU. Ask for the CPU and memory share that goes with each GPU (a quarter of the node).
 
 ## Limits
 
 Public partitions, per user (the per-project cap is the same unless noted).
-Checked against the wiki and `sacctmgr show qos` on 2026-12-08; news of changes appears in the [change log](https://rcs-knowledge-hub.atlassian.net/wiki/spaces/KB/pages/957415436/Spartan+change+log).
+Checked against the wiki and `sacctmgr show qos` on 2026-12-16; news of changes appears in the [change log](https://rcs-knowledge-hub.atlassian.net/wiki/spaces/KB/pages/957415436/Spartan+change+log).
 
 | Partition | Max wall | Queued jobs | CPUs | Memory (MB) | GPUs | Node: cores / MB / GPUs |
 |---|---|---|---|---|---|---|
@@ -64,10 +66,20 @@ Checked against the wiki and `sacctmgr show qos` on 2026-12-08; news of changes 
 | `bigmem` | 21 d | 200 | 384 | 12382848 | | 72 / 2970000 or 128 / 4060000 |
 | `gpu-a100-short` | 4 h | 200 | 16 | 247500 | 2 (1 per job) | 32 / 479910 / 4 × A100 80 GB |
 | `gpu-a100` | 7 d | 200 | 384 | 5940000 | 48 | 32 / 479910 / 4 × A100 80 GB |
+| `gpu-a100-mig` | 7 d | no cap | no cap | no cap | 14 slices | 32 / 479910 / 24 × `1g.10gb` and 4 × `1g.20gb` slices |
 | `gpu-h100` | 7 d | 200 | 192 | 2850000 | 12 (project 48) | 64 / 950000 / 4 × H100 80 GB |
 | `gpu-l40s` | 7 d | 200 | 192 | 2850000 | 12 (project 48) | 64 / 950000 / 4 × L40S 48 GB |
 
-- **GPU jobs over 48 hours:** at most 2 running per user across the public GPU partitions. Jobs of 48 h or less have no such cap, so split or checkpoint long training to stay under it.
+- **GPU QoS** follows `--time` on public GPU partitions, so scripts carry no `--qos` line. A shorter `--time` lands in a cheaper tier, so keep it to the measured runtime plus margin.
+
+  | QoS | `--time` | Usage factor | Running jobs per user |
+  |---|---|---|---|
+  | `publicgpu-xshort` | up to 4 h | 0.9 | no extra limit |
+  | `publicgpu-short` | up to 24 h | 1.0 | no extra limit |
+  | `publicgpu-med` | up to 48 h | 1.1 | no extra limit |
+  | `publicgpu-long` | over 48 h | 1.5 | 2 |
+
+  Split or checkpoint long training to stay out of the last tier.
 - **Choosing:** `sapphire` for nearly all CPU work (newest and largest); `cascade` only when sapphire is saturated; `bigmem` when one node needs more than about 950 GB; `long` only for runs that cannot checkpoint within 30 days; `interactive` for short trials that should start at once.
 - Private partitions, their QoS, and partitions that `sinfo` lists but the wiki does not describe: [`reference/partitions.md`](reference/partitions.md).
 
@@ -79,4 +91,5 @@ Checked against the wiki and `sacctmgr show qos` on 2026-12-08; news of changes 
 - [`reference/troubleshooting.md`](reference/troubleshooting.md): pending reasons, failures, reading `my-job-stats`, low priority.
 - [`reference/partitions.md`](reference/partitions.md): node types, constraints, private partitions.
 - [`reference/audit.md`](reference/audit.md): the audit entry point.
+- `scripts/wait_jobs.sh <interval seconds> <job id>...`: waits on the Mac until the jobs leave the queue, then prints their final states; stops on a failed `squeue` or six failed connections in a row.
 - `python3 scripts/fetch_wiki.py --all`: prints the current Spartan wiki as text, for refreshing this skill when the change log has a new entry.

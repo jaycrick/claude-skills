@@ -48,6 +48,25 @@ rsync -avzPn --delete src/ hpc:/path/dst/                              # -n prev
 - Code moves with git on Spartan (HTTPS remote preferred, SSH remote where HTTPS does not work, see house rule 6) or with rsync from the Mac. Results can be committed and pushed from the Spartan checkout.
 - Data that lives on another server: log in there and push to Spartan from that side.
 
+## Archiving to Mediaflux
+
+The `unimelb-mf-clients` module is the permitted client, including on login nodes.
+
+```bash
+module purge
+module load unimelb-mf-clients/current
+unimelb-mf-upload --mf.config ~/.Arcitecta/mflux.cfg --nb-workers 4 --dest /projects/<name> <files>
+unimelb-mf-download --mf.config ~/.Arcitecta/mflux.cfg --nb-workers 4 --out <dir> <path>
+# after an upload: lists missing or differing files, compared by name, size and checksum
+unimelb-mf-check --mf.config ~/.Arcitecta/mflux.cfg --direction up --output check.csv <dir> /projects/<name>/<dir>
+```
+
+- The secure token lives only in `~/.Arcitecta/mflux.cfg`, readable by the user alone (`chmod 600`). It never appears on a command line, in a script or in the repo.
+- Run large transfers as a job (`sbatch` needs the user's yes, rule 2).
+- Do not copy the `sshpass -p '<TOKEN>' rsync -e ssh` form in `/apps/examples/Mediaflux`: it exposes the token and uses `ssh` out of Spartan (house rule 6).
+- Removing the Spartan copy after an upload is a delete. First run `unimelb-mf-check` and see that it lists no missing or differing file, then list what would be removed and ask for the user's yes.
+- For the RCS S3 service, `module load rclone/1.73.0`.
+
 ## Shared datasets
 
 Under `/data/gpfs/datasets/` and `/data/scratch/datasets/` (ImageNet, AlphaFold, Kraken, GTDB-Tk, ColabFold, HCP Connectome, ObjectNet), after joining the Software group in the Research Computing Portal.

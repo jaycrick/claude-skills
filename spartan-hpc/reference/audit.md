@@ -23,6 +23,7 @@ Rules:
 - [ ] No job opens a port without checking it is free and protecting it.
 - [ ] Each request fits its partition's wall time, per-user quota and node size.
 - [ ] No private keys, tokens or passwords in scripts or checked-in config; private keys on Spartan have a passphrase.
+- [ ] No password, key or login is shared between people (a key that is not the user's own, a password in a team note); each person uses their own account.
 
 Allocation:
 
@@ -33,6 +34,7 @@ Allocation:
 - [ ] `--mem` is near measured peak plus 20%.
 - [ ] `--time` comes from measured runtime plus about 25%, with the measurement cited in a comment.
 - [ ] GPU jobs have evidence of a speed-up over CPU and of GPU utilisation; long ones stay at 48 h or less through checkpointing.
+- [ ] GPU `--time` sits in the lowest QoS tier that fits the measured runtime plus margin.
 - [ ] Arrays submit only indices that do work, and use `%N` where tasks contend for a file, licence or disk.
 
 Robustness:
