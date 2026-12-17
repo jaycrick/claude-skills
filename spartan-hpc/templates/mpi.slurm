@@ -1,6 +1,6 @@
 #!/bin/bash
 # MPI program across nodes: one task per rank, launched with srun.
-# sapphire nodes have 128 cores; whole-node multiples pack best.
+# sapphire nodes have 128 cores; whole-node multiples pack best. Stays on sapphire alone so every rank runs on the same node type.
 # Replace NAME, PROJECT and the program; submit from the repo root with logs/ present.
 #SBATCH --job-name=NAME
 #SBATCH --account=PROJECT

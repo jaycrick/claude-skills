@@ -3,6 +3,7 @@
 ## A job is pending
 
 `squeue --me` shows the reason in the last column; `squeue --me --start` adds the scheduler's start estimate.
+The estimate comes from the backfill plan, which assumes every running and higher-priority job uses its full `--time`; most finish early, so jobs usually start well before it. It is not a deadline either: a higher-priority job submitted later can push the start back. The backfill pass examines only 10 jobs per user per partition (`bf_max_job_user_part=10`), so the rest show `N/A`. Report the estimate to the user as a pessimistic guess, never as a promise.
 
 | Reason | Meaning | What helps |
 |---|---|---|

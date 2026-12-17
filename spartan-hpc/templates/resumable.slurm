@@ -4,10 +4,10 @@
 # Any exit code other than 0 and 99 ends the chain with that code. After MAX_RESUBMITS resubmissions the chain stops with an error.
 # --signal has no B: prefix, so the signal reaches the program run by srun and not only this shell.
 # Replace NAME, PROJECT, SCRIPT and the command; submit from the repo root with logs/ present.
-# Resubmitting the same file keeps the time, partition and other directives.
+# Resubmitting the same file keeps the time, partition and other directives. Pieces may land on sapphire or cascade, so the checkpoint must not depend on the CPU.
 #SBATCH --job-name=NAME
 #SBATCH --account=PROJECT
-#SBATCH --partition=sapphire
+#SBATCH --partition=sapphire,cascade
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=4

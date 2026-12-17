@@ -28,6 +28,7 @@ Rules:
 Allocation:
 
 - [ ] `--partition` and `--time` are explicit.
+- [ ] Single-node CPU jobs that fit a cascade node list `--partition=sapphire,cascade`, unless they are timing runs or use code built for Sapphire Rapids.
 - [ ] Cores requested match cores kept busy (CPU efficiency above about 75%). A step described as single-threaded asks for one core.
 - [ ] Thread variables or the program's own parallel flag are set from `$SLURM_CPUS_PER_TASK`; nothing hardcodes a core count that differs from the request.
 - [ ] Non-MPI jobs have `--nodes=1 --ntasks=1`.

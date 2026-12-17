@@ -28,6 +28,20 @@ Quotas for the public partitions are in the Limits table of [`../SKILL.md`](../S
 - `gpu-a100-mig` hands out slices of an A100: `#SBATCH --gres=gpu:1g.10gb:1`. Request one slice per job.
 - Relative speed: H100 runs the tested applications 25% to 200% faster than A100. L40S has less GPU memory (48 GB).
 
+## Sapphire or cascade
+
+A job that lists both, `--partition=sapphire,cascade`, starts on whichever partition can run it first. They share one quota, and cascade bills 1 per core and 0.1 per GB against sapphire's 2.91 and 0.537, so cascade spares fairshare unless the code runs about three times slower there.
+Spartan sets `EnforcePartLimits=ANY`: a job too large for a cascade node is still accepted and simply waits for sapphire.
+
+List `sapphire` alone when:
+
+- one node needs more than 72 cores or about 700 GB (only two cascade nodes have 1.5 TB);
+- the job is multi-node MPI, so every rank runs on the same node type;
+- runs are compared for speed, as in benchmarks and scaling studies (or pin with `--constraint=sr`);
+- the code was compiled with `-march=native` on a sapphire node or uses AMX or AVX512-FP16, which fails with `Illegal instruction` on the older Xeon 6254. Module builds run on both.
+
+Cascade's cores are older, so `--time` must cover a run there: time one trial on each when the margin matters.
+
 ## Private partitions
 
 Open only to projects of the owning group; the association list shows whether the account has them.
@@ -74,5 +88,5 @@ Fairshare is computed from billed usage: the partition's weights times the job's
 ```bash
 sinfo -O cpusstate -p sapphire     # CPUS(A/I/O/T): allocated / idle / other / total
 sinfo -s                           # NODES(A/I/O/T) for every partition
-squeue --me --start                # scheduler's start estimate for pending jobs
+squeue --me --start                # scheduler's start estimate: usually late (troubleshooting.md)
 ```

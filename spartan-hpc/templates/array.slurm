@@ -1,10 +1,10 @@
 #!/bin/bash
-# Many independent runs of one script. Each array task gets the resources below.
+# Many independent runs of one script. Each array task gets the resources below, on sapphire or cascade, whichever is free.
 # %4 runs at most four tasks at once: use it when tasks share a licence, a file or heavy I/O.
 # Replace NAME, PROJECT, the ITEMS list and the command; submit from the repo root with logs/ present.
 #SBATCH --job-name=NAME
 #SBATCH --account=PROJECT
-#SBATCH --partition=sapphire
+#SBATCH --partition=sapphire,cascade
 #SBATCH --nodes=1
 #SBATCH --ntasks=1
 #SBATCH --cpus-per-task=1

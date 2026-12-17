@@ -63,7 +63,7 @@ A chain is several `sbatch` calls: put them in a launcher script in the repo and
 ## Small jobs without a script file
 
 ```bash
-sbatch --parsable --account=PROJECT --partition=sapphire --ntasks=1 --cpus-per-task=1 \
+sbatch --parsable --account=PROJECT --partition=sapphire,cascade --ntasks=1 --cpus-per-task=1 \
   --mem=8G --time=01:00:00 --output=logs/%x-%j.log --job-name=summarise \
   --wrap "python summarise.py"
 ```
