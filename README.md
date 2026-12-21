@@ -27,20 +27,28 @@ Link a skill into your personal skills folder (run from the repo root):
     ln -s "$PWD/sci-review" ~/.claude/skills/sci-review
     ln -s "$PWD/spartan-hpc" ~/.claude/skills/spartan-hpc
 
+`plan-build` also has a reviewer agent; link it into your personal agents folder:
+
+    mkdir -p ~/.claude/agents
+    ln -s "$PWD/plan-build/agents/plan-reviewer.md" ~/.claude/agents/plan-reviewer.md
+
 Then start a new Claude Code session and type `/paper-renamer <folder>`, or just ask Claude to rename the papers in a folder.
 
-`plan-build` runs only when typed: `/plan-build <task>`, or `/plan-build` followed by a draft plan to critique before it is built.
+`plan-build` runs only when typed: `/plan-build <task>`, `/plan-build` followed by a draft plan to critique before it is built, or `/plan-build <plan file>` to resume an approved plan where its Log stops.
 Start it from an Opus session.
 When the task leaves decisions open, it interviews you with the `grilling` skill before planning, if that skill is installed.
 Plans are written to `~/.claude/plans/`, and the plan changes only with your approval.
 
 It uses three roles:
 
-- The lead is your session, Opus at high effort. It plans, runs every Acceptance check, and is the only role that talks to you.
+- The lead is your session, Opus at high effort. It plans, runs every Acceptance check, commits each step, and is the only role that talks to you.
 - A fresh Sonnet builder implements each step. Steps tagged `mechanical` go to Haiku at low effort.
-- A fresh read-only Sonnet reviewer at high effort checks each step. It sees the plan and the diff, not the builder's report.
+- A fresh read-only Sonnet reviewer at high effort checks each step except those tagged `mechanical`, then the whole build once at the end. It sees the plan and the diff, not the builder's report. Its agent definition limits it to the Read, Grep and Glob tools; without the agent linked, plan-build uses a built-in agent type.
 
-The lead reads the full diff for steps tagged `critical`, and otherwise the diff stat and the hunks the reviewer flagged.
+The lead reads the full diff for steps tagged `critical` or `mechanical`, and otherwise the diff stat and the hunks the reviewer flagged.
+Each step that adds behaviour or fixes a bug names its test seams in the plan, and approving the plan confirms them.
+Builders write those tests first, with the `tdd` skill, and fix bugs from a failing test, with `diagnosing-bugs`, when those skills are installed.
+Steps tagged `parallel` run together, each in its own git worktree, and the lead cherry-picks their commits back in step order.
 Sonnet builds to save tokens.
 The reviewer is fresh so it has not seen the builder's reasoning, and it is Sonnet because it runs on every step.
 Forks are not used, because they run on the lead's model and carry the whole conversation.
