@@ -1,7 +1,7 @@
 # Checklist: release
 
 For a version about to be tagged or published.
-Reference: Barker et al. (2022), "Introducing the FAIR Principles for research software", Sci Data 9: 622, doi:10.1038/s41597-022-01710-x (B22).
+Source: B22 (see [`sources.md`](sources.md)).
 Run it for `/sci-review release` and at the version step of Housekeeping in `SKILL.md`.
 B22 asks nothing about tests, quality or reproducibility, so this checklist adds to the audit: run both.
 

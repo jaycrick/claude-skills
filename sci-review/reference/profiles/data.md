@@ -1,7 +1,7 @@
 # Profile: data
 
 For a dataset released for reuse.
-References: Wilson et al. (2017), "Good enough practices in scientific computing", PLoS Comput Biol 13(6): e1005510, doi:10.1371/journal.pcbi.1005510 (W17), section 1 "Data management"; Barker et al. (2022), "Introducing the FAIR Principles for research software", Sci Data 9: 622, doi:10.1038/s41597-022-01710-x (B22).
+Sources: W17 section 1, "Data management", and B22 (see [`../sources.md`](../sources.md)).
 These checks extend dimensions 1-9 of `SKILL.md`; the restraints below override the dimensions' restraints.
 B22 covers research software, and this profile applies its licence and identifier principles to the dataset.
 
@@ -39,7 +39,7 @@ Each check is a pass or a finding. A finding names the file, or the missing file
 
 ## Restraints
 
-- A README table and a test suite stand in for a schema framework; propose no schema tool.
-- Ask for no package interface beyond a loader.
-- Ask for no coverage target; the tests of checks 9 and 10 are the suite.
+- A README table and a test suite are the schema.
+- A loader is the whole package interface.
+- The tests of checks 9 and 10 are the whole suite, measured by those checks rather than by coverage.
 - A check total the source does not publish is "not applicable"; name what the tests check in its place.

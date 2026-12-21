@@ -1,7 +1,7 @@
 # Profile: paper
 
 For code that exists to reproduce a paper's results.
-References: Sandve et al. (2013), "Ten Simple Rules for Reproducible Computational Research", PLoS Comput Biol 9(10): e1003285, doi:10.1371/journal.pcbi.1003285 (S13); Wilson et al. (2017), "Good enough practices in scientific computing", PLoS Comput Biol 13(6): e1005510, doi:10.1371/journal.pcbi.1005510 (W17).
+Sources: S13 and W17 (see [`../sources.md`](../sources.md)).
 These checks extend dimensions 1-9 of `SKILL.md`; the restraints below override the dimensions' restraints.
 
 ## Checks
@@ -37,7 +37,9 @@ Each check is a pass or a finding. A finding names the file, or the missing file
 
 ### Provenance of a mirror
 
-A repo that mirrors another group's archive adds three checks, and checks 2, 9 and 10 apply to what the mirror adds, not to the frozen source:
+A repo that mirrors another group's archive adds three checks.
+Checks 2, 9 and 10, and dimensions 1, 2, 3, 5 and 6, apply to what the mirror adds; the frozen source stays as archived.
+The three checks:
 
 16. The README states the source archive and its DOI.
 17. The README states what is unmodified and what is added.
@@ -45,9 +47,9 @@ A repo that mirrors another group's archive adds three checks, and checks 2, 9 a
 
 ## Restraints
 
-- Set no coverage target.
+- Known-answer tests on the critical components measure the suite; it carries no coverage target.
 - Treat CI as optional, unless the handoff add-on applies; its check 8 then stands.
 - A re-analysis of someone else's paper applies check 11 to its own releases.
 - Ask for docstrings only on functions the scripts call.
-- Ask for no public-interface or deprecation policy; the code serves one paper.
+- The code serves one paper: judge its interface by what the scripts call, and leave public-interface and deprecation policy to the `library` profile.
 - A check the repo cannot meet because the data is confidential is "not applicable", with the reason and what the README says in its place.

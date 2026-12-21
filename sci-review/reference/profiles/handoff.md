@@ -1,7 +1,7 @@
 # Add-on: handoff
 
 For a repo where others work, or will take it over.
-References: Wilson et al. (2017), "Good enough practices in scientific computing", PLoS Comput Biol 13(6): e1005510, doi:10.1371/journal.pcbi.1005510 (W17), section 3 "Collaboration"; Wilson et al. (2014), "Best Practices for Scientific Computing", PLoS Biol 12(1): e1001745, doi:10.1371/journal.pbio.1001745 (W14).
+Sources: W17 section 3, "Collaboration", and W14 (see [`../sources.md`](../sources.md)).
 These checks run in addition to the primary profile's; the restraints below override the dimensions' restraints.
 
 ## Checks
@@ -33,7 +33,7 @@ Each check is a pass or a finding. A finding names the file, or the missing file
 
 ## Restraints
 
-- Pair programming and a communication policy (W14 8b; W17 3c) are suggestions in the report, never findings.
+- Pair programming and a communication policy (W14 8b; W17 3c) go in the report as suggestions.
 - A solo repo that expects no collaborator gets check 1 only, as a handoff to the author's future self.
 - Check 7 asks for review that the team can sustain; a single maintainer's repo is "not applicable", with the reason.
 - Check 8 asks for CI that runs the fast tests; a suite that needs an HPC cluster is excluded and named.

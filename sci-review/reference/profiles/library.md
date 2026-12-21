@@ -1,7 +1,7 @@
 # Profile: library
 
 For code that others install and build on.
-References: Hunter-Zinck et al. (2021), "Ten simple rules on writing clean and reliable open-source scientific software", PLoS Comput Biol 17(11): e1009481, doi:10.1371/journal.pcbi.1009481 (HZ21); Barker et al. (2022), "Introducing the FAIR Principles for research software", Sci Data 9: 622, doi:10.1038/s41597-022-01710-x (B22).
+Sources: HZ21 and B22 (see [`../sources.md`](../sources.md)).
 These checks extend dimensions 1-9 of `SKILL.md`; the restraints below override the dimensions' restraints.
 The release checks in [`../release.md`](../release.md) run at a version bump.
 
@@ -40,6 +40,6 @@ Each check is a pass or a finding. A finding names the file, or the missing file
 
 ## Restraints
 
-- Add no feature for a user who does not exist.
+- Build features for users who exist today.
 - A coverage number never outranks a known-answer test on a critical component.
 - A style guide the repo already follows stands; propose a change only when the repo follows none.

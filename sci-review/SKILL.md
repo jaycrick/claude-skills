@@ -7,15 +7,15 @@ disable-model-invocation: true
 # Scientific code review
 
 An exhaustive review of a research codebase against the practice that fits its **profile**, followed by a cleanup that is shown to leave its results intact.
-The shared dimensions follow Wilson et al. (2014), "Best Practices for Scientific Computing", PLoS Biol 12(1): e1001745, doi:10.1371/journal.pbio.1001745 (W14).
-How far to take each practice follows Wilson et al. (2017), "Good enough practices in scientific computing", PLoS Comput Biol 13(6): e1005510, doi:10.1371/journal.pcbi.1005510 (W17): practice a researcher keeps using beats practice that overwhelms.
+The shared dimensions follow W14.
+How far to take each practice follows W17: practice a researcher keeps using beats practice that overwhelms.
 Each dimension therefore carries a **restraint**, the point past which a fix costs more than it returns.
-Dimension 7 also cites Sandve et al. (2013), "Ten Simple Rules for Reproducible Computational Research", PLoS Comput Biol 9(10): e1003285, doi:10.1371/journal.pcbi.1003285 (S13).
-Each profile file names its own references.
+Dimension 7 also cites S13, and each profile file names its own sources.
+The tags resolve in [`reference/sources.md`](reference/sources.md), which also says where the PDFs are.
 
 Read [`../plan-build/SKILL.md`](../plan-build/SKILL.md) before starting.
 Its Lens, Basis and Findings sections govern this review.
-An audit that stops at the report uses only those three sections.
+When the user stops after the Report, only those three sections apply.
 Its workflow carries out the cleanup.
 
 ## Profile
@@ -39,7 +39,7 @@ Take the first profile that fits:
 
 - `data`: the README offers a dataset first;
 - `library`: an importable package with release tags, which another repo depends on or installs;
-- `paper`: any other analysis code, with or without a published paper. A re-analysis of someone else's paper, and a mirror of another group's archive, take `paper`; a mirror also takes the provenance check in `paper.md`.
+- `paper`: any other analysis code, with or without a published paper. A re-analysis of someone else's paper, and a mirror of another group's archive, take `paper`; a mirror also takes the provenance checks in `paper.md`.
 
 Add `+handoff` when commits come from more than one person, or the README names collaborators.
 Count several names or machines for one person as one person; a CONTRIBUTING file alone does not add `+handoff`.
@@ -76,21 +76,29 @@ A failed profile check is a finding with a severity from plan-build's table, rep
 
 ## Workflow
 
-1. **Survey.** Select the profile and read its file. Identify the languages, entry points, test suite, dependency manager, rendered documents and branches. Name the critical components (dimension 4). Then read the entry points, then each critical component in full, then the rest of the source, largest file first. For a repo with R code, read [`reference/r.md`](reference/r.md) before going further. Done when the profile is stated with its evidence, the profile file is read, the critical components are named and read in full, and every other tracked source file the project's authors wrote is read or listed as unread with the reason. Each dimension's verdict states what it rests on: reading, a linter or a grep. In a mirror, the frozen source is outside dimensions 1, 2, 3, 5 and 6.
-2. **Baseline.** Run the test suite, the checks in [`reference/tooling.md`](reference/tooling.md) in report-only mode, and the scripts that produce results (at the smallest configuration the repo offers when a full run is costly, saying so). Save the outputs under `~/.claude/plans/<repo>-baseline/`, each file opening with the command, the working directory and, for tests, the collected count. Leave the repo as you found it: disable caches (`--no-cache`, `-p no:cacheprovider`), run a script that rewrites tracked files against a temporary copy, and compare `git status` before and after. Stop a suite that is still running after the time the user allows, or after ten minutes when the user gives none, and record it as "did not finish" with how far it got; its duration is a dimension 4 finding. Record an environment that is out of step with its lockfile, and sync it only with the user's yes. Done when test status, check counts and result outputs are recorded with the commands that produced them.
-3. **Audit** every dimension and every check in the profile file. Done when each dimension and each profile check has findings or a "clean" verdict with its basis, and each critical component is named with the test that covers it or a finding that none does.
-4. **Clean up** through plan-build's workflow, entering at its Grill step with the audit's findings as the critique. Order the plan's steps:
-   1. Tests for critical components, written test-first, so the later steps have a net under them.
+1. **Survey.** Select the profile and read its file. Identify the languages, entry points, test suite, dependency manager, rendered documents and branches. Name the critical components (dimension 4). Then read the entry points, then each critical component in full, then the rest of the source, largest file first. For a repo with R code, read [`reference/r.md`](reference/r.md) before going further. Done when the profile is stated with its evidence, the profile file is read, the critical components are named and read in full, and every other tracked source file the project's authors wrote is read or listed as unread with the reason.
+2. **Baseline.** Save every output under `~/.claude/plans/<repo>-baseline/`, each file opening with the command, the working directory and, for tests, the collected count.
+   - **Run** the test suite, the checks in [`reference/tooling.md`](reference/tooling.md) in report-only mode, and the scripts that produce results, at the smallest configuration the repo offers when a full run is costly, saying so.
+   - **Leave the repo as you found it**: disable caches (`--no-cache`, `-p no:cacheprovider`), run a script that rewrites tracked files against a temporary copy, and compare `git status` before and after.
+   - **Time limit**: stop a suite still running after the time the user allows, or after ten minutes when the user gives none, and record it as "did not finish" with how far it got; its duration is a dimension 4 finding.
+   - **Lockfile**: record an environment that is out of step with its lockfile, and sync it only with the user's yes.
+   - **Comparison command**: write one command, saved beside the outputs, that reruns the result scripts at the baseline's configuration, compares their outputs with the saved ones (exactly, or within a stated tolerance) and exits non-zero on a difference.
+
+   Done when test status, check counts and result outputs are recorded with the commands that produced them, and the comparison command passes on the untouched repo.
+3. **Audit** every dimension and every check in the profile file. Each verdict states what it rests on: reading, a linter or a grep. Done when each dimension and each profile check has findings or a "clean" verdict with its basis, and each critical component is named with the test that covers it or a finding that none does.
+4. **Report** the findings by dimension, profile checks included, most severe first, then ask the user whether to clean up. Done when the user has answered.
+5. **Clean up** through plan-build's workflow, entering at its Grill step with the audit's findings as the critique. Order the plan's steps:
+   1. Tests that pin each critical component's current results to a known answer, before any refactor. Their seams, on each step's Tests line, are the critical components' public interfaces.
    2. Refactors (reuse, modularity, smells, documentation), one concern per step.
    3. [Housekeeping](#housekeeping).
 
-   Every step's Acceptance includes the baseline comparison: results identical, or within a tolerance the step states. A step meant to change a result (a bug fix) says which result moves and why.
+   Every step's Acceptance runs the comparison command: results identical, or within a tolerance the step states. A step meant to change a result (a bug fix) says which result moves and why. A step that touches a critical component is tagged `critical`.
 
 ## Housekeeping
 
 The plan's closing steps, in this order:
 
-1. **Branches.** List every local and remote branch with its merge status and last commit date. The plan names each branch already merged into the default branch for deletion; every other branch is an open question for the user.
-2. **Dependencies.** Upgrade the lock and sync with the manager in [`reference/tooling.md`](reference/tooling.md), then rerun the tests and the baseline comparison. A result that moves is a finding naming the package responsible.
+1. **Branches.** List every local and remote branch with its merge status and last commit date. The plan names each branch already merged into the default branch for deletion; every other branch is an open question for the user. Done when every branch is named for deletion or listed as an open question.
+2. **Dependencies.** Upgrade the lock and sync with the manager in [`reference/tooling.md`](reference/tooling.md), then rerun the tests and the comparison command. A result that moves is a finding naming the package responsible. Done when both have run on the upgraded lock and every moved result is a finding.
 3. **Rendered documents.** When anything has changed since the baseline, re-render every Quarto, R Markdown and notebook document. Done when each renders without errors or warnings and `git status` shows only the expected outputs.
-4. **Version.** Bump the version where the repo records it: minor by default, major when a public interface or a reported result changed. Then run [`reference/release.md`](reference/release.md).
+4. **Version.** Bump the version where the repo records it: minor by default, major when a public interface or a reported result changed. Then run [`reference/release.md`](reference/release.md). Done when the version agrees everywhere the repo records it and every release item has a verdict.

@@ -53,6 +53,6 @@ With no DESCRIPTION, set `TESTTHAT_EDITION=3` in `.Renviron`.
 
 ## Housekeeping in R
 
-- **Dependencies**: under rig, `rig proj lock --upgrade` then `rig proj sync`; under renv, `renv::update()` then `renv::snapshot()`. The golden tests are the baseline comparison.
+- **Dependencies**: under rig, `rig proj lock --upgrade` then `rig proj sync`; under renv, `renv::update()` then `renv::snapshot()`. Rerun the golden tests with the comparison command.
 - **Rendered documents**: under rig, activate the project environment before `quarto render` (see `rig-proj`).
 - **Version**: `[project].version` in `rproj.toml` (or `Version:` in DESCRIPTION), kept in step with `CITATION.cff` and the changelog where the repo has them.
