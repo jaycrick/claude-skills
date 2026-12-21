@@ -1,6 +1,12 @@
 ---
 name: spartan-hpc
 description: Spartan, the University of Melbourne HPC cluster (Slurm), reached over the `hpc` SSH alias. Use when writing or checking a Slurm job script for Spartan, submitting, monitoring or cancelling jobs there, explaining a pending, slow or failed job, choosing a partition or resource request, auditing a repo's existing .slurm scripts, moving data to or from Spartan, or setting up software environments on it.
+hooks:
+  PreToolUse:
+    - matcher: "Bash"
+      hooks:
+        - type: command
+          command: 'p="${CLAUDE_SKILL_DIR:-$HOME/.claude/skills/spartan-hpc}/scripts/guard_ssh.py"; [ -f "$p" ] || exit 0; exec python3 -I "$p"'
 ---
 
 # Spartan HPC
@@ -16,8 +22,8 @@ Two entry points:
 
 ## House rules
 
-1. **One command per connection.** Each call is `ssh -o BatchMode=yes hpc '<command>'`, short, and finished when it returns. Work that outlives the call goes through Slurm; nothing else is left running on Spartan (no `tmux`, `nohup`, background processes, tunnels or port forwards).
-2. **Confirm before changing anything.** Queries (`squeue`, `sinfo`, `sacct`, `my-job-stats`, `ls`, `cat`) run freely. Show the exact command and wait for the user's yes before `sbatch`, `scancel`, any delete or overwrite on Spartan, and any `rsync --delete`.
+1. **One command per connection.** Each call is `ssh -o BatchMode=yes hpc '<command>'`, short, and finished when it returns. Work that outlives the call goes through Slurm; nothing else is left running on Spartan (no `tmux`, `nohup`, background processes, tunnels or port forwards). The skill's PreToolUse hook refuses ssh without `BatchMode`, interactive ssh and detached processes.
+2. **Confirm before changing anything.** Queries (`squeue`, `sinfo`, `sacct`, `my-job-stats`, `ls`, `cat`) run freely. Show the exact command and wait for the user's yes before any job, delete or overwrite on Spartan. The skill's PreToolUse hook (`scripts/guard_ssh.py`) asks before job and delete commands. To stop those prompts for a session, launch Claude with `SPARTAN_JOBS_OK=1` or type `spartan: allow jobs` as its own message; `spartan: ask jobs`, also as its own message, restores them.
    **Launcher exception:** when the user asks for a run and the repo has its own launcher (a checked-in script that submits its jobs, such as `scripts/run_pipeline_hpc.sh`), run that launcher without asking, then report the command used and the job IDs. Read the launcher first: an invocation that deletes or overwrites files (a `--force` style flag, an `rm` in the path taken) still needs the user's yes, as does a launcher written or edited in the current session.
 3. **Login nodes are for housekeeping**: editing, moving files, Slurm commands, and package installs (`pip install` in a venv, `uv sync`, `install.packages()`). Every program run, tests and "quick checks" included, goes through `sbatch`.
 4. **Check sparingly.** Look at a job when the user asks or at an interval matched to its length (minutes for a short job, hours for a long one), one query each time.
@@ -92,4 +98,5 @@ Checked against the wiki and `sacctmgr show qos` on 2026-12-16; news of changes 
 - [`reference/partitions.md`](reference/partitions.md): node types, constraints, private partitions.
 - [`reference/audit.md`](reference/audit.md): the audit entry point.
 - `scripts/wait_jobs.sh <interval seconds> <job id>...`: waits on the Mac until the jobs leave the queue, then prints their final states; stops on a failed `squeue` or six failed connections in a row.
+- `scripts/guard_ssh.py`: the PreToolUse hook that enforces rules 1 and 2; run as `python3 -I scripts/guard_ssh.py`, with tests in `tests/`.
 - `python3 scripts/fetch_wiki.py --all`: prints the current Spartan wiki as text, for refreshing this skill when the change log has a new entry.
