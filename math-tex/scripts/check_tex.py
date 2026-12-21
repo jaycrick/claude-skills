@@ -17,6 +17,9 @@ import subprocess
 import sys
 from collections import Counter
 
+# \int, \iint, \iiint, \oint; "(?!...)" because \int_0 has no \b between t and _.
+INTEGRAL = r"\\(?:i+nt|oint)(?![A-Za-z])"
+
 DISPLAY = ("equation", "align", "gather", "multline", "flalign", "alignat")
 INNER = ("split", "aligned", "gathered", "multlined", "alignedat", "cases",
          "dcases", "pmatrix", "bmatrix", "vmatrix", "matrix", "array", "subarray")
@@ -209,14 +212,14 @@ def check_math(f, start, body, inline):
             f.add(start + m.start(), "M1", "raw blackboard bold: call it through a macro (\\R, \\E, \\P)")
     for m in re.finditer(r"(?<![\\a-zA-Z])e\^", body):
         f.add(start + m.start(), "M2", "bare e^: use \\eu^{...} or \\exp(...)")
-    if re.search(r"\\i+nt\b|\\oint\b", body):
+    if re.search(INTEGRAL, body):
         for m in re.finditer(r"(?<![\\a-zA-Z_^{])d\s*(?:[a-zA-Z]\b|\\(?:%s)\b)" % "alpha|beta|gamma|theta|phi|psi|mu|nu|sigma|tau|omega|xi|lambda|rho", body):
             f.add(start + m.start(), "M2", "bare differential d: use \\diff")
     for m in re.finditer(r"\\frac\s*\{\s*d\b|(?<![\\a-zA-Z])\\mathrm\{d\}", body):
         f.add(start + m.start(), "M2", "bare differential d: use \\diff")
     for m in re.finditer(r"\\eu\s*\^", body):
         arg, _ = brace_arg(body, m.end())
-        if arg and re.search(r"\\[dt]?frac\b|\\i*nt\b|\\sum\b|\^", arg):
+        if arg and re.search(r"\\[dt]?frac\b|%s|\\sum\b|\^" % INTEGRAL, arg):
             f.add(start + m.start(), "E1", "exponent holds a fraction, integral, sum or superscript: use \\exp(...)")
     for m in re.finditer(r"[\^_]\s*(?=\{)", body):
         arg, _ = brace_arg(body, m.end())
@@ -329,7 +332,7 @@ def main():
     alltext = definitions(files)
     profile = args.profile or ("slides" if re.search(r"\\documentclass(?:\[[^\]]*\])?\{beamer\}", alltext) else "paper")
     print("profile: %s" % profile)
-    need = {"diff": re.search(r"\\i+nt\b", alltext), "eu": re.search(r"(?<![\\a-zA-Z])e\^|\\exp\b|\\eu\b", alltext), "iu": re.search(r"\\iu\b", alltext)}
+    need = {"diff": re.search(INTEGRAL, alltext), "eu": re.search(r"(?<![\\a-zA-Z])e\^|\\exp\b|\\eu\b", alltext), "iu": re.search(r"\\iu\b", alltext)}
     for name in ("diff", "eu", "iu"):
         if args.only == "prose" or not need[name]:
             continue

@@ -42,6 +42,8 @@ UNNUM = {(7, "N1"), (7, "P1")}
     ("prose_bad.tex", ["--only", "prose"], "paper", PROSE),
     ("prose_bad.tex", ["--only", "tex"], "paper", {(7, "X1")}),
     ("undefined_macros.tex", [], "paper", {(0, "M0")}),
+    # \int_0^1 (limits glued to \int) must still count as an integral: bare dx and missing \diff.
+    ("integral_limits.tex", [], "paper", {(0, "M0"), (6, "M2"), (6, "E1")}),
 ])
 def test_findings(fixture, flags, profile, found):
     got_profile, got = run(fixture, *flags)
