@@ -7,7 +7,7 @@ Personal skills for Claude Code.
 | [math-prose](math-prose/SKILL.md) | The writing standard for mathematical prose: statements, symbols in sentences, notation and proofs, in papers, notes and slides |
 | [math-tex](math-tex/SKILL.md) | The typesetting standard for mathematics in LaTeX: displays, line breaks, fences, numbering and cross-references, checked in the source and the PDF |
 | [paper-renamer](paper-renamer/SKILL.md) | Renames papers and textbooks to `Authors - Year - Title [Edition].pdf` |
-| [plan-build](plan-build/SKILL.md) | Opus writes a stepwise plan (or critiques a draft one), Sonnet subagents build it one step at a time, and Opus reviews each step against the plan |
+| [plan-build](plan-build/SKILL.md) | Opus writes a stepwise plan (or critiques a draft one), Sonnet subagents build it one step at a time, and a fresh read-only Sonnet reviewer checks each step against the plan |
 | [rig-proj](rig-proj/SKILL.md) | Manages R projects with rig (`rproj.toml`, `rproj.lock`, `.rvenv`): packages, upgrades, running scripts, tests and Quarto, CI, and converting from renv |
 | [sci-prose](sci-prose/SKILL.md) | The writing standard for READMEs, docs, docstrings, Quarto narrative, changelogs and comments in research repos |
 | [sci-review](sci-review/SKILL.md) | Reviews a research codebase against the practice for its profile (paper, library or data) across nine dimensions, then cleans it up through `plan-build` while checking results stay intact |
@@ -33,6 +33,18 @@ Then start a new Claude Code session and type `/paper-renamer <folder>`, or just
 Start it from an Opus session.
 When the task leaves decisions open, it interviews you with the `grilling` skill before planning, if that skill is installed.
 Plans are written to `~/.claude/plans/`, and the plan changes only with your approval.
+
+It uses three roles:
+
+- The lead is your session, Opus at high effort. It plans, runs every Acceptance check, and is the only role that talks to you.
+- A fresh Sonnet builder implements each step. Steps tagged `mechanical` go to Haiku at low effort.
+- A fresh read-only Sonnet reviewer at high effort checks each step. It sees the plan and the diff, not the builder's report.
+
+The lead reads the full diff for steps tagged `critical`, and otherwise the diff stat and the hunks the reviewer flagged.
+Sonnet builds to save tokens.
+The reviewer is fresh so it has not seen the builder's reasoning, and it is Sonnet because it runs on every step.
+Forks are not used, because they run on the lead's model and carry the whole conversation.
+Review findings that need a fix go back to the same builder, at most two rounds, then to you.
 
 `sci-review` runs only when typed.
 Type `/sci-review` to infer the profile from the repo, `/sci-review library` to name it, `/sci-review paper +handoff` to add the handoff checks, or `/sci-review release` for the release checklist.
@@ -79,7 +91,16 @@ It needs [rig](https://rig.r-lib.org) and describes rig 0.11.1, where `rig proj`
         Hostname spartan.hpc.unimelb.edu.au
         User <your Spartan username>
 
-Claude then runs single commands over that alias and asks before submitting or cancelling jobs or deleting anything.
+Claude then runs single commands over that alias.
+
+The skill carries a PreToolUse hook in its frontmatter, active once the skill has loaded in a session.
+It asks before `sbatch`, `scancel`, `scontrol` changes, `srun`, `salloc`, `rm`-style deletes and `rsync --delete`.
+It refuses ssh without `BatchMode`, tunnels and detached processes (`tmux`, `nohup`, a trailing `&`).
+To lift the job prompts for one session, start Claude with `SPARTAN_JOBS_OK=1 claude`, or type `spartan: allow jobs` as its own message.
+`spartan: ask jobs` restores them.
+Deletes always ask.
+The hook needs the skill linked at `~/.claude/skills/spartan-hpc`, as in Install.
+
 Ask it for a job on Spartan, or to audit the Slurm scripts of the repo you are in.
 
 ### Citing Spartan
@@ -88,6 +109,12 @@ If you use Spartan to obtain results for a publication, Research Computing Servi
 Include this sentence in the acknowledgements section of your paper:
 
 > This research was supported by The University of Melbourne's Research Computing Services and the Petascale Campus.
+
+## Tests
+
+Run the tests from the repo root; they need pytest:
+
+    python3 -m pytest -q math-tex/tests paper-renamer/tests spartan-hpc/tests
 
 ## Licence
 
