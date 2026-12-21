@@ -199,7 +199,7 @@ def test_shell_reading_stdin_asks():
 # unparseable remote part
 def test_unparseable_remote_uses_full_fallback():
     assert run(B + "\"sbatch x <<EOF\nit's\nEOF\"")[0] == "ask"
-    assert run(B + "\"cat <<EOF\nrm y it's\nEOF\"")[0] == "ask"
+    assert run(B + "\"rm y it's\"")[0] == "ask"
     assert run(B + "\"tmux new it's\"")[0] == "ask"  # fallback never denies
 
 
@@ -300,8 +300,8 @@ def test_other_deletes_ask_not_unlockable():
 
 
 def test_fallback_never_denies():
-    assert run("ssh hpc <<EOF\nit's\nEOF")[0] == "ask"
-    assert run(B + "\"nohup x <<EOF\nit's\nEOF\"")[0] == "ask"
+    assert run("ssh hpc 'unterminated")[0] == "ask"
+    assert run(B + "\"nohup x it's\"")[0] == "ask"
 
 
 def test_srun_salloc_ask_unlockable():
@@ -335,3 +335,39 @@ def test_test_only_before_script_name():
     assert run(B + "'sbatch --cpus-per-gpu 2 --test-only x'")[0] is None
     assert run(B + "'sbatch --parsable y --test-only'")[0] == "ask"
     assert run(B + "'sbatch --foo=1 --test-only x'")[0] is None
+
+
+# heredoc bodies
+NOTE = "cat >> notes.md <<'EOF'\n- live check: `ssh hpc 'true'` was refused\nEOF"
+
+
+def test_quoted_heredoc_body_is_literal():
+    assert run(NOTE)[0] is None
+    assert run(NOTE.replace("<<'EOF'", "<<-'EOF'").replace("\nEOF", "\n\tEOF"))[0] is None
+    assert run(NOTE.replace("'EOF'", '"EOF"'))[0] is None
+
+
+def test_unquoted_heredoc_body_substitutions_run():
+    note = "cat >> notes.md <<EOF\nsaw $(ssh hpc 'true') refused\nEOF"
+    assert run(note)[0] == "deny"
+    assert run(NOTE.replace("<<'EOF'", "<<EOF"))[0] == "deny"
+    assert run("cat <<EOF\nplain text with ssh hpc 'tmux'\nEOF")[0] is None
+
+
+def test_heredoc_into_remote_shell_is_classified():
+    d, reason = run(B + "bash <<'EOF'\nsbatch x\nEOF")
+    assert d == "ask" and "allow jobs" in reason
+    assert run(B + "bash -s <<'EOF'\nsqueue --me\nEOF")[0] == "ask"  # the stdin ask
+    assert run("ssh -o BatchMode=yes hpc <<'EOF'\ntmux new\nEOF")[0] == "deny"
+    assert run(B + "bash <<'EOF'\nrm x\nEOF")[0] == "ask"
+
+
+def test_python_heredoc_silent():
+    assert run("python3 - <<'EOF'\nimport os\nos.system('rm x')\nprint('ssh hpc')\nEOF")[0] is None
+
+
+def test_unterminated_heredoc_and_following_commands():
+    assert run(B + "bash <<'EOF'\nsbatch x")[0] == "ask"
+    assert run("cat <<'EOF'\nbody\nEOF\n" + B + "'sbatch x'")[0] == "ask"
+    assert run("cat <<< 'x'; " + B + "'sbatch x'")[0] == "ask"
+    assert run("echo '<<EOF'\n" + B + "'sbatch x'")[0] == "ask"

@@ -223,7 +223,76 @@ def deny_detached(findings, what):
     ))
 
 
-def classify_text(text, findings, remote):
+HEREDOC = re.compile(r"""<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|(\\?)([A-Za-z_][A-Za-z0-9_]*))""")
+
+
+def extract_heredocs(text):
+    """Cut heredoc bodies out of text.
+
+    Returns (text without bodies, [(quoted, body)]). The operator line stays.
+    An unterminated heredoc takes the rest of the text.
+    """
+    out, bodies, pending = [], [], []
+    i, n, q = 0, len(text), None
+    while i < n:
+        c = text[i]
+        if q == "'":
+            out.append(c)
+            q = None if c == "'" else q
+            i += 1
+        elif q == '"':
+            if c == "\\" and i + 1 < n:
+                out.append(text[i:i + 2])
+                i += 2
+                continue
+            out.append(c)
+            q = None if c == '"' else q
+            i += 1
+        elif c == "\\" and i + 1 < n:
+            out.append(text[i:i + 2])
+            i += 2
+        elif c in "'\"":
+            q = c
+            out.append(c)
+            i += 1
+        elif text.startswith("<<<", i):
+            out.append("<<<")
+            i += 3
+        elif text.startswith("<<", i) and HEREDOC.match(text, i):
+            m = HEREDOC.match(text, i)
+            delim = m.group(2) if m.group(2) is not None else (
+                m.group(3) if m.group(3) is not None else m.group(5))
+            quoted = m.group(2) is not None or m.group(3) is not None or bool(m.group(4))
+            pending.append((m.group(1) == "-", quoted, delim))
+            out.append(m.group(0))
+            i = m.end()
+        elif c == "\n" and pending:
+            out.append("\n")
+            i += 1
+            for strip, quoted, delim in pending:
+                lines = []
+                while i < n:
+                    j = text.find("\n", i)
+                    line = text[i:] if j < 0 else text[i:j]
+                    i = n if j < 0 else j + 1
+                    if (line.lstrip("\t") if strip else line) == delim:
+                        break
+                    lines.append(line)
+                bodies.append((quoted, "\n".join(lines)))
+            pending = []
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out), bodies
+
+
+def classify_text(text, findings, remote, inherited=()):
+    text, bodies = extract_heredocs(strip_arith(text.replace("\\\n", " ")))
+    for quoted, body in bodies:
+        if not quoted:  # expanded: only its substitutions run
+            for inner in substitutions(body):
+                classify_text(inner, findings, remote)
+    stdin_bodies = [b for _, b in bodies] + list(inherited)
     try:
         tokens = tokenize(text)
     except ValueError:
@@ -236,10 +305,10 @@ def classify_text(text, findings, remote):
             if "$(" in w or "`" in w:
                 for inner in substitutions(w):
                     classify_text(inner, findings, remote)
-        classify_words(words, findings, remote)
+        classify_words(words, findings, remote, stdin_bodies)
 
 
-def classify_words(words, findings, remote):
+def classify_words(words, findings, remote, bodies=()):
     words = strip_prefixes(words)
     if not words:
         return
@@ -249,13 +318,19 @@ def classify_words(words, findings, remote):
         if script is not None:
             classify_text(script, findings, remote)
         elif remote:
-            findings.append((
-                "ask", "a shell reading stdin on Spartan; check what it runs.", False))
+            shell_stdin(findings, bodies)
         return
     if remote:
         classify_remote_cmd(cmd, args, findings)
     else:
-        classify_local_cmd(cmd, args, findings)
+        classify_local_cmd(cmd, args, findings, bodies)
+
+
+def shell_stdin(findings, bodies):
+    findings.append((
+        "ask", "a shell reading stdin on Spartan; check what it runs.", False))
+    for body in bodies:
+        classify_text(body, findings, True)
 
 
 def classify_remote_cmd(cmd, args, findings):
@@ -281,7 +356,7 @@ def classify_remote_cmd(cmd, args, findings):
         findings.append(("ask", "find deletes files on Spartan.", False))
 
 
-def classify_local_cmd(cmd, args, findings):
+def classify_local_cmd(cmd, args, findings, bodies=()):
     if cmd == "ssh":
         batch, host, remote, tunnel, control = parse_ssh(args)
         if host is None or not is_hpc_host(host):
@@ -310,7 +385,11 @@ def classify_local_cmd(cmd, args, findings):
                 False,
             ))
             return
-        classify_text(" ".join(remote), findings, True)
+        cut = next((k for k, w in enumerate(remote) if re.match(r"^\d*[<>]", w)), None)
+        if cut == 0:  # only a redirect: the remote login shell reads stdin
+            shell_stdin(findings, bodies)
+            return
+        classify_text(" ".join(remote), findings, True, bodies)
     elif cmd in ("rsync", "scp"):
         if not any(a.startswith("hpc:") or "@hpc:" in a for a in args):
             return
