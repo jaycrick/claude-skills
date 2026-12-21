@@ -3,9 +3,8 @@
 # --time picks the QoS tier (4 h, 24 h, 48 h, longer); keep it as short as the runtime allows and at 48 h or less where possible.
 # gpu-h100 and gpu-l40s nodes have 64 cores and 950 GB, so the per-GPU share there is 16 cores.
 # H100 needs software built with CUDA 11.8 or later; A100 needs cuDNN 8 or later.
-# Replace NAME, PROJECT and the command; submit from the repo root with logs/ present.
+# Replace NAME and the command; submit from the repo root with logs/ present.
 #SBATCH --job-name=NAME
-#SBATCH --account=PROJECT
 #SBATCH --partition=gpu-a100
 #SBATCH --nodes=1
 #SBATCH --ntasks=1

@@ -23,6 +23,7 @@ Rules:
 - [ ] No job opens a port without checking it is free and protecting it.
 - [ ] Each request fits its partition's wall time, per-user quota and node size.
 - [ ] No private keys, tokens or passwords in scripts or checked-in config; private keys on Spartan have a passphrase.
+- [ ] No `--account`, `--mail-user` or `--mail-type` hardcoded in committed scripts or launchers; they come from a gitignored `hpc.env` through `scripts/hpc_sbatch` (see [`hpc-env.md`](hpc-env.md)).
 - [ ] No password, key or login is shared between people (a key that is not the user's own, a password in a team note); each person uses their own account.
 
 Allocation:

@@ -1,9 +1,8 @@
 #!/bin/bash
 # One node, one process, many threads or worker processes.
 # Runs on sapphire or cascade, whichever starts first: keep within 72 cores and about 700 GB, and size --time for cascade's older cores.
-# Replace NAME, PROJECT and the command; submit from the repo root with logs/ present.
+# Replace NAME and the command; submit from the repo root with logs/ present.
 #SBATCH --job-name=NAME
-#SBATCH --account=PROJECT
 #SBATCH --partition=sapphire,cascade
 #SBATCH --nodes=1
 #SBATCH --ntasks=1

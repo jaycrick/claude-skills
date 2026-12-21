@@ -94,7 +94,7 @@ It needs [rig](https://rig.r-lib.org) and describes rig 0.11.1, where `rig proj`
 Claude then runs single commands over that alias.
 
 The skill carries a PreToolUse hook in its frontmatter, active once the skill has loaded in a session.
-It asks before `sbatch`, `scancel`, `scontrol` changes, `srun`, `salloc`, `rm`-style deletes and `rsync --delete`.
+It asks before `sbatch` (and the `scripts/hpc_sbatch` wrapper), `scancel`, `scontrol` changes, `srun`, `salloc`, `rm`-style deletes and `rsync --delete`.
 It refuses ssh without `BatchMode`, tunnels and detached processes (`tmux`, `nohup`, a trailing `&`).
 To lift the job prompts for one session, start Claude with `SPARTAN_JOBS_OK=1 claude`, or type `spartan: allow jobs` as its own message.
 `spartan: ask jobs` restores them.

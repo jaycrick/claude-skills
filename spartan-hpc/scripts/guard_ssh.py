@@ -6,7 +6,7 @@ command that reaches the `hpc` host breaks a house rule. No output means no
 decision. Run as: python3 -I guard_ssh.py
 
 Deny: ssh without BatchMode, interactive ssh, tunnels, detached processes.
-Ask:  sbatch, srun, salloc, scancel, scontrol changes, deletes, rsync --delete.
+Ask:  sbatch (or the repo wrapper hpc_sbatch), srun, salloc, scancel, scontrol changes, deletes, rsync --delete.
 The sbatch, scancel and scontrol asks are lifted by SPARTAN_JOBS_OK=1 or by
 the user typing `spartan: allow jobs` (`spartan: ask jobs` relocks).
 """
@@ -24,6 +24,7 @@ DENY_WORDS = {"tmux", "screen", "nohup", "disown"}
 SCONTROL_READ = {"show", "ping", "version", "listpids", "getaddrs"}
 DELETERS = {"unlink", "rmdir", "shred", "truncate"}
 JOB_RUNNERS = {"srun", "salloc"}
+SUBMITTERS = {"sbatch", "hpc_sbatch"}  # hpc_sbatch: the repo wrapper (reference/hpc-env.md)
 TUNNEL_FLAGS = set("fNLRDW")
 ASSIGN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 KEYWORDS = {"do", "then", "else", "elif", "while", "until", "if", "!", "{",
@@ -336,7 +337,7 @@ def shell_stdin(findings, bodies):
 def classify_remote_cmd(cmd, args, findings):
     if cmd in DENY_WORDS:
         deny_detached(findings, cmd)
-    elif cmd == "sbatch" and not sbatch_test_only(args):
+    elif cmd in SUBMITTERS and not sbatch_test_only(args):
         findings.append(("ask", "sbatch submits a job to Spartan.", True))
     elif cmd in JOB_RUNNERS:
         findings.append(("ask", "%s starts a job on Spartan." % cmd, True))
@@ -414,7 +415,7 @@ def classify_regex(text, findings, remote=False):
         if re.search(r"\b%s\b" % w, text):
             found.append(("ask", "'%s' would leave a process running on Spartan; "
                           "submit long-running work with sbatch." % w, False))
-    if re.search(r"\bsbatch\b(?!.*--test-only)", text, re.S):
+    if re.search(r"\b(hpc_)?sbatch\b(?!.*--test-only)", text, re.S):
         found.append(("ask", "sbatch submits a job to Spartan.", True))
     if re.search(r"\b(srun|salloc)\b", text):
         found.append(("ask", "srun or salloc starts a job on Spartan.", True))

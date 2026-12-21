@@ -230,6 +230,15 @@ def test_phrase_must_be_own_message(tmp_path):
     assert run(B + "'sbatch x'", transcript=t)[0] is None
 
 
+# the hpc.env wrapper submits like sbatch
+def test_hpc_sbatch_wrapper():
+    assert run(B + "'cd repo && scripts/hpc_sbatch x.slurm'")[0] == "ask"
+    assert run(B + "'cd repo && scripts/hpc_sbatch --parsable x.slurm'")[0] == "ask"
+    assert run(B + "'cd repo && scripts/hpc_sbatch --test-only x.slurm'")[0] is None
+    assert run(B + "'cd repo && scripts/hpc_sbatch x.slurm'",
+               env={"SPARTAN_JOBS_OK": "1"})[0] is None
+
+
 # --test-only placement
 def test_test_only_must_precede_script():
     assert run(B + "'sbatch --parsable --test-only x.slurm'")[0] is None

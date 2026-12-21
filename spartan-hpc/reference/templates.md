@@ -21,7 +21,7 @@ The user's yes to the first `sbatch` covers the whole chain, so state the cap (`
 Each resubmission has its own job ID, printed at the end of the previous log; a wait on the first ID ends when the first piece does.
 The checkpointing method is in [`software.md`](software.md).
 
-`PROJECT` is the Slurm account (`punimNNNN`), read from `sacctmgr` or the repo's existing scripts.
+The templates carry no `--account` or job e-mail line: those come from the repo's gitignored `hpc.env` through `scripts/hpc_sbatch` ([`hpc-env.md`](hpc-env.md)), and in a repo without it from the user's default account.
 Log name tokens: `%x` job name, `%j` job ID, `%A_%a` array job and task, `%N` node.
 
 ## Worked examples
@@ -58,12 +58,13 @@ sbatch --dependency=afterok:$second --kill-on-invalid-dep=yes summarise.slurm
 
 An array as a dependency means every task of it.
 Without `--kill-on-invalid-dep=yes`, a job whose parent failed stays queued forever with reason `DependencyNeverSatisfied`.
+In a repo with `scripts/hpc_sbatch`, each `sbatch` above is `scripts/hpc_sbatch`.
 A chain is several `sbatch` calls: put them in a launcher script in the repo and show the user the whole launcher before its first run. Once it is checked in, later runs follow the launcher exception in house rule 2.
 
 ## Small jobs without a script file
 
 ```bash
-sbatch --parsable --account=PROJECT --partition=sapphire,cascade --ntasks=1 --cpus-per-task=1 \
+scripts/hpc_sbatch --parsable --partition=sapphire,cascade --ntasks=1 --cpus-per-task=1 \
   --mem=8G --time=01:00:00 --output=logs/%x-%j.log --job-name=summarise \
   --wrap "python summarise.py"
 ```

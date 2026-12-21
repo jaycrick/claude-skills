@@ -36,12 +36,12 @@ If a request can only be met by breaking a rule, say which rule and offer the ne
 
 ## Workflow
 
-0. **Adopt the repo's conventions.** Read its existing `.slurm` files, launcher scripts and HPC notes in README/CLAUDE.md, and work through them (same `--account`, log paths, launcher) before writing anything new. Done when you can name the repo's submit path, or have confirmed it has none.
+0. **Adopt the repo's conventions.** Read its existing `.slurm` files, launcher scripts and HPC notes in README/CLAUDE.md, and work through them (log paths, launcher) before writing anything new. A repo with `scripts/hpc_sbatch` submits through it, with the account and job e-mail in its gitignored `hpc.env`; a repo being set up for Spartan gets the same pattern from [`reference/hpc-env.md`](reference/hpc-env.md). Done when you can name the repo's submit path, or have confirmed it has none.
 1. **Discover** the live state in one call: `hostname`, `sacctmgr -nP show assoc user=$USER format=account,partition,qos`, `sinfo -s`, `check_project_usage`, `check_home_usage`. Done when user, project, reachable partitions and free quota are read from Spartan. Live output overrides every table in this skill.
 2. **Size the request from evidence.** Cores the program will actually keep busy, memory, GPUs, wall time. Use past runs of the same job (`seff <jobid>`, `sacct`) when they exist; otherwise submit a small trial first. Done when each number has a stated source. See [Sizing](#sizing).
 3. **Choose the partition** from [Limits](#limits), checking load with `sinfo -O cpusstate -p <partition>`. Done when the request fits the wall time, per-user quota and node type of every partition it lists, and `--time` covers the slowest of them.
 4. **Write the script** from a file in [`templates/`](templates/) ([index](reference/templates.md)); when the job runs a named application, start from [Worked examples](reference/templates.md#worked-examples). Software lines come from [`reference/software.md`](reference/software.md). Done when every `#SBATCH` line sits above the first command and `--partition`, `--time`, `--cpus-per-task` or `--ntasks`, `--mem` and `--output` are all explicit.
-5. **Validate.** `bash -n script`, then `ssh -o BatchMode=yes hpc 'cd <remote repo> && sbatch --test-only <script>'`, which asks the scheduler for a verdict and start estimate without queuing. Done when both pass and the log directory named in `--output` exists on Spartan.
+5. **Validate.** `bash -n script`, then `ssh -o BatchMode=yes hpc 'cd <remote repo> && sbatch --test-only <script>'` (`scripts/hpc_sbatch --test-only` where the repo has the wrapper), which asks the scheduler for a verdict and start estimate without queuing. Done when both pass and the log directory named in `--output` exists on Spartan.
 6. **Submit** through the repo's launcher where one covers the job (no confirmation needed, per rule 2); otherwise after the user confirms the exact `sbatch` line. Use `--parsable` and report the job ID.
 7. **Monitor** with `squeue --me` and, once running for a minute, `my-job-stats -j <id> -a`. Explain any pending reason using [`reference/troubleshooting.md`](reference/troubleshooting.md). Within the first check of a running job, confirm that the requested cores or GPUs are busy; cancel-and-fix beats letting an idle allocation run.
    To wait for jobs, run `scripts/wait_jobs.sh <interval seconds> <job id>...` on the Mac as a background task, with the interval matched to the job's length (rule 4).
@@ -97,6 +97,7 @@ Checked against the wiki and `sacctmgr show qos` on 2026-12-16; news of changes 
 - [`reference/troubleshooting.md`](reference/troubleshooting.md): pending reasons, failures, reading `my-job-stats`, low priority.
 - [`reference/partitions.md`](reference/partitions.md): node types, constraints, private partitions.
 - [`reference/audit.md`](reference/audit.md): the audit entry point.
+- [`reference/hpc-env.md`](reference/hpc-env.md): keeping the account and job e-mail in a gitignored `hpc.env`, submitted through `scripts/hpc_sbatch`.
 - `scripts/wait_jobs.sh <interval seconds> <job id>...`: waits on the Mac until the jobs leave the queue, then prints their final states; stops on a failed `squeue` or six failed connections in a row.
 - `scripts/guard_ssh.py`: the PreToolUse hook that enforces rules 1 and 2; run as `python3 -I scripts/guard_ssh.py`, with tests in `tests/`.
 - `python3 scripts/fetch_wiki.py --all`: prints the current Spartan wiki as text, for refreshing this skill when the change log has a new entry.
